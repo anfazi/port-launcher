@@ -1,0 +1,39 @@
+# Dependencies (huge, regenerated via `npm install` on first run through launcher.bat)
+node_modules/
+
+# Electron build output (only relevant if electron-builder is added later)
+dist/
+build/
+out/
+
+# OS-specific junk files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor/IDE folders
+.vscode/
+.idea/
+
+# Auto-generated shortcut (created by make-shortcut.vbs on the user's own
+# Desktop, not something that should live in/be committed to the repo)
+*.lnk
+
+# Environment files (if any secrets get added later)
+.env
+.env.local
+
+# NOTE ABOUT USER-SPECIFIC CONFIG:
+# This app does NOT store your project list, Laragon path, or any local
+# machine-specific settings inside this repo folder. All of that lives
+# outside the project, in Electron's userData directory:
+#   %APPDATA%\yarn-toggle-electron\projects.json
+#   %APPDATA%\yarn-toggle-electron\laragon.json
+# So there is nothing sensitive to gitignore here - a fresh clone/pull
+# on any machine starts with an empty project list and default Laragon
+# path (C:\laragon\laragon.exe), which the user fills in themselves via
+# the app's UI (Browse buttons, "+ Add Project" form, etc).

@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Command Toggle Runner</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #1a1d24;
+    --card2: #20242c;
+    --text: #e6e8eb;
+    --muted: #8b93a1;
+    --green: #22c55e;
+    --red: #ef4444;
+    --accent: #3b82f6;
+    --border: #2a2f3a;
+  }
+  :root[data-theme="light"] {
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --card2: #f5f6f8;
+    --text: #1a1d24;
+    --muted: #6b7280;
+    --green: #16a34a;
+    --red: #dc2626;
+    --accent: #2563eb;
+    --border: #e2e5ea;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    height: 100%;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .theme-toggle-btn {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 14px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .theme-toggle-btn:hover { border-color: var(--accent); }
+  .sidebar-header h1 {
+    font-size: 15px;
+    margin: 0 0 2px;
+  }
+  .sidebar-header .hint {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .project-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  /* ===== LARAGON CARD (fixed di atas project list) ===== */
+  .laragon-card {
+    margin: 8px;
+    padding: 12px;
+    background: var(--card2);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .laragon-card:hover { border-color: #3b82f6; }
+  .laragon-card.active { border-color: var(--accent); }
+  .laragon-card-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 3px;
+  }
+  .laragon-card-hint {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-left: 16px;
+  }
+
+  /* ===== LARAGON PANEL DI MAIN ===== */
+  .laragon-config-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .laragon-config-row input {
+    flex: 1;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 12px;
+    outline: none;
+  }
+  .laragon-config-row button {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .laragon-config-row button:hover { border-color: var(--accent); }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .status-badge {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+  }
+
+  .section-title {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 4px 0 8px;
+  }
+
+  .log-file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 140px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+  }
+  .log-file-item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-family: Consolas, monospace;
+    color: #a9b1bd;
+    cursor: pointer;
+    word-break: break-all;
+  }
+  .log-file-item:hover { border-color: var(--accent); }
+  .log-file-item.active { border-color: var(--accent); color: var(--text); }
+  .project-item {
+    background: var(--card2);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .project-item:hover { border-color: var(--border); }
+  .project-item.active { border-color: var(--accent); }
+  .project-item .row1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .project-item .name {
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+  }
+  .project-item .path {
+    font-size: 10.5px;
+    color: var(--muted);
+    word-break: break-all;
+    margin-bottom: 8px;
+  }
+  .project-item .cmd {
+    font-size: 10.5px;
+    color: #7dd3fc;
+    font-family: Consolas, monospace;
+    margin-bottom: 8px;
+  }
+  .port-badge {
+    background: #2a2f3a;
+    color: #fbbf24;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+  .project-item .row2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    background: var(--red);
+  }
+  .status-dot.running { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .status-text { font-size: 11px; color: var(--muted); }
+
+  .switch {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #3a3f4a;
+    transition: 0.2s;
+    border-radius: 24px;
+  }
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.2s;
+    border-radius: 50%;
+  }
+  input:checked + .slider { background-color: var(--green); }
+  input:checked + .slider:before { transform: translateX(18px); }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+  .remove-btn:hover { color: var(--red); }
+
+  .add-form {
+    border-top: 1px solid var(--border);
+    padding: 12px;
+  }
+  .add-form input {
+    width: 100%;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    margin-bottom: 8px;
+    outline: none;
+  }
+  .add-form input:focus { border-color: var(--accent); }
+  .add-form button {
+    width: 100%;
+    background: var(--accent);
+    border: none;
+    color: white;
+    border-radius: 6px;
+    padding: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .add-form button:hover { background: #2563eb; }
+  .add-form label {
+    font-size: 10.5px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .path-row {
+    display: flex;
+    gap: 6px;
+  }
+  .path-row input { margin-bottom: 0; flex: 1; }
+  .path-row button {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 11.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    margin-bottom: 8px;
+  }
+  .path-row button:hover { border-color: var(--accent); }
+
+  .port-suggest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: -4px 0 10px;
+    min-height: 0;
+  }
+  .port-suggest .chip {
+    background: #16324a;
+    color: #7dd3fc;
+    border: 1px solid #2a4a63;
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .port-suggest .chip:hover { background: #1d3f5e; }
+  .port-suggest .hint {
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  /* ===== MAIN PANEL ===== */
+  .main {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 16px 20px;
+    height: 100%;
+  }
+  #mainContent {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .main-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .main-header .title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .main-header .subtitle {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-family: Consolas, monospace;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .action-row button {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .action-row button:hover { border-color: var(--accent); }
+  .action-row button.danger:hover { border-color: var(--red); color: var(--red); }
+
+  .port-status {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background: var(--card2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: none;
+  }
+  .port-status.show { display: block; }
+  .port-status .pid-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 0;
+  }
+  .port-status .pid-line button {
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 3px 9px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .port-status .pid-line button:hover { background: #dc2626; }
+  .action-row button.primary-btn {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+    font-weight: 600;
+  }
+  .action-row button.primary-btn:hover { background: #16a34a; }
+  .action-row button.danger-btn {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+    font-weight: 600;
+  }
+  .action-row button.danger-btn:hover { background: #dc2626; }
+
+  .setup-note {
+    background: var(--card2);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .setup-note strong { color: var(--text); }
+  .setup-note button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    margin-left: 8px;
+  }
+  .setup-note.hidden { display: none; }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .search-box {
+    flex: 1;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-count {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .toolbar button {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .toolbar button:hover { border-color: var(--accent); }
+
+  .logs {
+    flex: 1;
+    min-height: 0;
+    background: #0a0c10;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 13px;
+    overflow-y: auto;
+    overflow-x: auto;
+    color: #c5cbd4;
+    white-space: pre-wrap;
+    line-height: 1.6;
+    user-select: text;
+    cursor: text;
+  }
+  .logs::-webkit-scrollbar { width: 10px; height: 10px; }
+  .logs::-webkit-scrollbar-thumb { background: #2a2f3a; border-radius: 5px; }
+
+  .logs mark {
+    background: #fbbf24;
+    color: #000;
+    border-radius: 2px;
+  }
+  .logs mark.current {
+    background: #f97316;
+  }
+
+  .empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--muted);
+    font-size: 13px;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ===== CUSTOM MODAL (replaces native confirm/alert which can freeze clicks in Electron) ===== */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    width: 340px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .modal-box .modal-msg {
+    font-size: 13.5px;
+    color: var(--text);
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .modal-box .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .modal-box button {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .modal-box .btn-cancel {
+    background: #2a2f3a;
+    color: var(--text);
+  }
+  .modal-box .btn-cancel:hover { background: #343a46; }
+  .modal-box .btn-confirm {
+    background: var(--red);
+    color: white;
+  }
+  .modal-box .btn-confirm:hover { background: #dc2626; }
+  .modal-box .btn-ok {
+    background: var(--accent);
+    color: white;
+  }
+  .modal-box .btn-ok:hover { background: #2563eb; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-header-row">
+        <div>
+          <h1>Command Toggle</h1>
+          <div class="hint">Manage & run project commands</div>
+        </div>
+        <button id="btnThemeToggle" class="theme-toggle-btn" title="Toggle dark/light mode">🌙</button>
+      </div>
+    </div>
+
+    <div class="laragon-card" id="laragonCard">
+      <div class="laragon-card-title">
+        <span class="status-dot" id="laragonSummaryDot"></span>
+        <span>Laragon</span>
+      </div>
+      <div class="laragon-card-hint">Click to manage services & logs</div>
+    </div>
+
+    <div class="project-list" id="projectList"></div>
+
+    <div class="add-form">
+      <label>Project Name</label>
+      <input id="inName" placeholder="e.g. Scone Backend" />
+      <label>Folder Path</label>
+      <div class="path-row">
+        <input id="inPath" placeholder="D:\Gadag\...\scone-new" />
+        <button id="btnBrowse" type="button">Browse</button>
+      </div>
+      <label>Command</label>
+      <input id="inCommand" placeholder="yarn start:dev" />
+      <label>Port (optional)</label>
+      <input id="inPort" placeholder="e.g. 3000" />
+      <div class="port-suggest" id="portSuggest"></div>
+      <button id="btnAdd">+ Tambah Project</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div id="mainContent">
+      <div class="empty-state">
+        <div>Select or add a project on the left</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<template id="mainTemplate">
+  <div class="main-header">
+    <div>
+      <div class="title" id="mTitle"></div>
+      <div class="subtitle" id="mSubtitle"></div>
+    </div>
+    <div class="action-row">
+      <button id="btnOpenCmd">Open CMD in Folder</button>
+      <button id="btnCheckPort">Check Port</button>
+    </div>
+  </div>
+  <div class="port-status" id="portStatus"></div>
+  <div class="toolbar">
+    <div class="search-box">
+      <input id="searchInput" placeholder="Search logs... (Ctrl+F)" />
+    </div>
+    <span class="search-count" id="searchCount"></span>
+    <button id="btnPrev">Prev</button>
+    <button id="btnNext">Next</button>
+    <button id="btnCopy">Copy All</button>
+    <button id="btnClear">Clear</button>
+  </div>
+  <div class="logs" id="logsBox" tabindex="0"></div>
+</template>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-msg" id="modalMsg"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<template id="laragonTemplate">
+  <div class="main-header">
+    <div>
+      <div class="title">Laragon Control</div>
+      <div class="subtitle">Monitor services & error logs</div>
+    </div>
+    <div class="action-row">
+      <button id="btnStartAll" class="primary-btn">▶ Start via Laragon</button>
+    </div>
+  </div>
+
+  <div class="setup-note" id="setupNote">
+    <strong>One-time setup:</strong> for "Start via Laragon" to start
+    services with no extra clicks, enable auto-start in Laragon itself
+    once: open Laragon → Menu → Preferences → "Auto Start" → check the
+    services you want (Apache/Nginx, MySQL, etc).
+    <br><br>
+    <strong>To stop services:</strong> Laragon does not expose a
+    reliable way to force-stop services from outside itself - killing
+    the processes directly can leave Laragon's own state out of sync.
+    Open Laragon and click "Stop All" inside its own window as usual.
+    <button id="btnDismissNote">Got it</button>
+  </div>
+
+  <div class="action-row" style="margin-bottom:14px;">
+    <button id="btnReloadNginx">Reload Nginx</button>
+    <button id="btnReloadApache">Reload Apache</button>
+    <button id="btnRefreshStatus">Refresh Status</button>
+  </div>
+
+  <div class="laragon-config-row">
+    <span>Path laragon.exe:</span>
+    <input id="laragonPathInput" placeholder="C:\laragon\laragon.exe" />
+    <button id="btnLaragonBrowse">Browse</button>
+    <button id="btnLaragonSavePath">Save</button>
+  </div>
+
+  <div class="section-title">Service Status</div>
+  <div class="status-grid" id="laragonStatusGrid"></div>
+
+  <div class="section-title">Error Log (PHP / Apache / Nginx)</div>
+  <div class="action-row" style="margin-bottom:10px;">
+    <button id="btnFindLogs">Auto-detect Logs</button>
+    <button id="btnToggleAutoRefresh" data-active="true">⏸ Pause Auto-refresh</button>
+  </div>
+  <div class="log-file-list" id="logFileList"></div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <input id="laragonSearchInput" placeholder="Search logs... (Ctrl+F)" />
+    </div>
+    <span class="search-count" id="laragonSearchCount"></span>
+    <button id="btnLaragonPrev">Prev</button>
+    <button id="btnLaragonNext">Next</button>
+    <button id="btnLaragonCopy">Copy All</button>
+    <button id="btnLaragonClear">Clear</button>
+  </div>
+  <div class="logs" id="laragonLogsBox" tabindex="0"></div>
+</template>
+
+<script>
+let projects = [];
+let activeId = null;
+let logsCache = {};
+let matches = [];
+let matchIndex = -1;
+
+// ==== DARK / LIGHT MODE ====
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('btnThemeToggle');
+  if (btn) btn.textContent = theme === 'light' ? '☀️' : '🌙';
+  localStorage.setItem('theme', theme);
+}
+
+(function initTheme() {
+  const saved = localStorage.getItem('theme') || 'dark';
+  applyTheme(saved);
+})();
+
+document.getElementById('btnThemeToggle').addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+let laragonPanelActive = false;
+let laragonStatusTimer = null;
+let laragonLogTimer = null;
+let laragonAutoRefresh = true;
+let selectedLogFile = null;
+let laragonLogLines = [];
+let laragonLogOffset = null;
+let laragonMatches = [];
+let laragonMatchIndex = -1;
+
+// ==== CUSTOM MODAL (replaces native browser confirm/alert) ====
+function showConfirm(message) {
+  return new Promise((resolve) => {
+    const overlay = document.getElementById('modalOverlay');
+    const msgEl = document.getElementById('modalMsg');
+    const actionsEl = document.getElementById('modalActions');
+    msgEl.textContent = message;
+    actionsEl.innerHTML =
+      '<button class="btn-cancel" id="modalCancel">Cancel</button>' +
+      '<button class="btn-confirm" id="modalConfirm">Delete</button>';
+    overlay.classList.add('show');
+
+    function cleanup(result) {
+      overlay.classList.remove('show');
+      resolve(result);
+    }
+    document.getElementById('modalCancel').onclick = () => cleanup(false);
+    document.getElementById('modalConfirm').onclick = () => cleanup(true);
+  });
+}
+
+function showAlert(message) {
+  return new Promise((resolve) => {
+    const overlay = document.getElementById('modalOverlay');
+    const msgEl = document.getElementById('modalMsg');
+    const actionsEl = document.getElementById('modalActions');
+    msgEl.textContent = message;
+    actionsEl.innerHTML = '<button class="btn-ok" id="modalOk">OK</button>';
+    overlay.classList.add('show');
+
+    document.getElementById('modalOk').onclick = () => {
+      overlay.classList.remove('show');
+      resolve();
+    };
+  });
+}
+
+function showPrompt(message, placeholder) {
+  return new Promise((resolve) => {
+    const overlay = document.getElementById('modalOverlay');
+    const msgEl = document.getElementById('modalMsg');
+    const actionsEl = document.getElementById('modalActions');
+    msgEl.innerHTML = '';
+    const msgText = document.createElement('div');
+    msgText.textContent = message;
+    msgText.style.marginBottom = '10px';
+    const input = document.createElement('input');
+    input.placeholder = placeholder || '';
+    input.style.cssText = 'width:100%;background:#0a0c10;border:1px solid var(--border);color:var(--text);border-radius:6px;padding:8px 10px;font-size:12.5px;outline:none;box-sizing:border-box;';
+    msgEl.appendChild(msgText);
+    msgEl.appendChild(input);
+
+    actionsEl.innerHTML =
+      '<button class="btn-cancel" id="modalCancel">Cancel</button>' +
+      '<button class="btn-ok" id="modalOk">Save</button>';
+    overlay.classList.add('show');
+    setTimeout(() => input.focus(), 50);
+
+    function cleanup(value) {
+      overlay.classList.remove('show');
+      resolve(value);
+    }
+    document.getElementById('modalCancel').onclick = () => cleanup(null);
+    document.getElementById('modalOk').onclick = () => cleanup(input.value.trim() || null);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') cleanup(input.value.trim() || null);
+      if (e.key === 'Escape') cleanup(null);
+    });
+  });
+}
+
+const projectListEl = document.getElementById('projectList');
+const mainContent = document.getElementById('mainContent');
+
+function renderProjectList() {
+  projectListEl.innerHTML = '';
+  projects.forEach((p) => {
+    const item = document.createElement('div');
+    item.className = 'project-item' + (p.id === activeId ? ' active' : '');
+    item.innerHTML =
+      '<div class="row1">' +
+        '<span class="name" title="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + '</span>' +
+        '<button class="remove-btn" data-id="' + p.id + '" title="Remove project">x</button>' +
+      '</div>' +
+      '<div class="path" title="' + escapeHtml(p.path) + '">' + escapeHtml(p.path) + '</div>' +
+      '<div class="cmd">' + escapeHtml(p.command) + ' ' + escapeHtml(p.args.join(' ')) +
+        (p.port ? ' <span class="port-badge">:' + p.port + '</span>' : '') +
+      '</div>' +
+      '<div class="row2">' +
+        '<div>' +
+          '<span class="status-dot ' + (p.running ? 'running' : '') + '"></span>' +
+          '<span class="status-text">' + (p.running ? 'Running' : 'Stopped') + '</span>' +
+        '</div>' +
+        '<label class="switch" onclick="event.stopPropagation()">' +
+          '<input type="checkbox" ' + (p.running ? 'checked' : '') + ' data-toggle-id="' + p.id + '">' +
+          '<span class="slider"></span>' +
+        '</label>' +
+      '</div>';
+    item.addEventListener('click', () => selectProject(p.id));
+    projectListEl.appendChild(item);
+  });
+
+  projectListEl.querySelectorAll('[data-toggle-id]').forEach((el) => {
+    el.addEventListener('change', (e) => {
+      const id = e.target.getAttribute('data-toggle-id');
+      window.api.toggle(id, e.target.checked);
+    });
+  });
+
+  projectListEl.querySelectorAll('.remove-btn').forEach((el) => {
+    el.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const id = el.getAttribute('data-id');
+      const ok = await showConfirm('Delete this project? Any running process will be stopped.');
+      if (ok) {
+        await window.api.removeProject(id);
+        if (activeId === id) {
+          activeId = null;
+          mainContent.innerHTML = '<div class="empty-state"><div>Select or add a project on the left</div></div>';
+        }
+        await refreshProjects();
+      }
+    });
+  });
+}
+
+async function selectProject(id) {
+  stopAllTimers();
+  laragonPanelActive = false;
+  document.getElementById('laragonCard').classList.remove('active');
+
+  activeId = id;
+  renderProjectList();
+
+  const tpl = document.getElementById('mainTemplate').content.cloneNode(true);
+  mainContent.innerHTML = '';
+  mainContent.appendChild(tpl);
+
+  const proj = projects.find((p) => p.id === id);
+  document.getElementById('mTitle').textContent = proj.name;
+  document.getElementById('mSubtitle').textContent = proj.path + '   >   ' + proj.command + ' ' + proj.args.join(' ');
+
+  if (!logsCache[id]) {
+    logsCache[id] = await window.api.getLogs(id);
+  }
+  renderLogs();
+
+  const logsBox = document.getElementById('logsBox');
+  const searchInput = document.getElementById('searchInput');
+
+  document.getElementById('btnCopy').addEventListener('click', () => {
+    navigator.clipboard.writeText(logsCache[activeId].join('\n'));
+  });
+
+  document.getElementById('btnClear').addEventListener('click', () => {
+    logsCache[activeId] = [];
+    renderLogs();
+  });
+
+  searchInput.addEventListener('input', () => doSearch(searchInput.value));
+  document.getElementById('btnNext').addEventListener('click', () => jumpMatch(1));
+  document.getElementById('btnPrev').addEventListener('click', () => jumpMatch(-1));
+
+  document.getElementById('btnOpenCmd').addEventListener('click', async () => {
+    await window.api.openCmd(proj.path);
+  });
+
+  const btnCheckPort = document.getElementById('btnCheckPort');
+  updateCheckPortLabel(proj);
+  btnCheckPort.addEventListener('click', async () => {
+    const current = projects.find((p) => p.id === activeId);
+    if (!current.port) {
+      const input = await showPrompt("This project doesn't have a Port yet. Enter a port number:", 'e.g. 3000');
+      if (!input) return;
+      const updated = await window.api.updateProject({ id: activeId, port: input });
+      if (updated) {
+        current.port = updated.port;
+        const idx = projects.findIndex((p) => p.id === activeId);
+        if (idx >= 0) projects[idx] = { ...projects[idx], port: updated.port };
+        updateCheckPortLabel(current);
+      }
+      return;
+    }
+    checkPortStatus(current.port);
+  });
+
+  logsBox.scrollTop = logsBox.scrollHeight;
+}
+
+function updateCheckPortLabel(proj) {
+  const btnCheckPort = document.getElementById('btnCheckPort');
+  if (!btnCheckPort) return;
+  btnCheckPort.textContent = proj.port ? ('Check Port :' + proj.port) : 'Set Port';
+  btnCheckPort.disabled = false;
+  btnCheckPort.style.opacity = '1';
+  btnCheckPort.style.cursor = 'pointer';
+}
+
+async function checkPortStatus(port) {
+  const box = document.getElementById('portStatus');
+  box.classList.add('show');
+  box.textContent = 'Memeriksa port ' + port + '...';
+
+  const results = await window.api.checkPort(port);
+
+  if (results.length === 0) {
+    box.innerHTML = '<span class="free">Port ' + port + ' is free, no process is using it.</span>';
+    return;
+  }
+
+  let html = '<div>Port ' + port + ' is in use:</div>';
+  results.forEach((r) => {
+    html += '<div class="pid-line">' +
+      '<span>PID ' + escapeHtml(r.pid) + ' &middot; ' + escapeHtml(r.state) + ' &middot; ' + escapeHtml(r.localAddress) + '</span>' +
+      '<button data-kill-pid="' + escapeHtml(r.pid) + '">Kill</button>' +
+    '</div>';
+  });
+  box.innerHTML = html;
+
+  box.querySelectorAll('[data-kill-pid]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const pid = btn.getAttribute('data-kill-pid');
+      btn.disabled = true;
+      btn.textContent = 'Killing...';
+      const res = await window.api.killPort(pid);
+      if (res.ok) {
+        checkPortStatus(port);
+      } else {
+        btn.textContent = 'Failed';
+      }
+    });
+  });
+}
+
+function renderLogs(highlightTerm) {
+  const logsBox = document.getElementById('logsBox');
+  if (!logsBox) return;
+  const lines = logsCache[activeId] || [];
+  const text = lines.join('\n');
+
+  if (!highlightTerm) {
+    logsBox.textContent = text;
+    return;
+  }
+
+  const escaped = escapeHtml(text);
+  let idx = 0;
+  const pattern = escapeRegex(escapeHtml(highlightTerm));
+  const html = escaped.replace(new RegExp(pattern, 'gi'), (m) => {
+    const cls = idx === matchIndex ? 'current' : '';
+    idx++;
+    return '<mark class="' + cls + '">' + m + '</mark>';
+  });
+  logsBox.innerHTML = html;
+}
+
+function doSearch(term) {
+  const countEl = document.getElementById('searchCount');
+  if (!term) {
+    matches = [];
+    matchIndex = -1;
+    countEl.textContent = '';
+    renderLogs();
+    return;
+  }
+  const text = (logsCache[activeId] || []).join('\n');
+  const regex = new RegExp(escapeRegex(term), 'gi');
+  matches = [...text.matchAll(regex)];
+  matchIndex = matches.length > 0 ? 0 : -1;
+  countEl.textContent = matches.length > 0 ? (matchIndex + 1) + '/' + matches.length : '0/0';
+  renderLogs(term);
+  scrollToCurrentMatch();
+}
+
+function jumpMatch(dir) {
+  if (matches.length === 0) return;
+  matchIndex = (matchIndex + dir + matches.length) % matches.length;
+  const countEl = document.getElementById('searchCount');
+  countEl.textContent = (matchIndex + 1) + '/' + matches.length;
+  const searchInput = document.getElementById('searchInput');
+  renderLogs(searchInput.value);
+  scrollToCurrentMatch();
+}
+
+function scrollToCurrentMatch() {
+  const logsBox = document.getElementById('logsBox');
+  const current = logsBox.querySelector('mark.current');
+  if (current) current.scrollIntoView({ block: 'center' });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// ==== LARAGON PANEL ====
+
+document.getElementById('laragonCard').addEventListener('click', () => openLaragonPanel());
+
+function stopAllTimers() {
+  if (laragonStatusTimer) { clearInterval(laragonStatusTimer); laragonStatusTimer = null; }
+  if (laragonLogTimer) { clearInterval(laragonLogTimer); laragonLogTimer = null; }
+}
+
+async function openLaragonPanel() {
+  stopAllTimers();
+  activeId = null;
+  laragonPanelActive = true;
+  document.getElementById('laragonCard').classList.add('active');
+  renderProjectList();
+
+  const tpl = document.getElementById('laragonTemplate').content.cloneNode(true);
+  mainContent.innerHTML = '';
+  mainContent.appendChild(tpl);
+
+  const cfg = await window.api.laragonGetConfig();
+  document.getElementById('laragonPathInput').value = cfg.laragonPath || '';
+
+  document.getElementById('btnLaragonBrowse').addEventListener('click', async () => {
+    const picked = await window.api.laragonPickExe();
+    if (picked) document.getElementById('laragonPathInput').value = picked;
+  });
+
+  document.getElementById('btnLaragonSavePath').addEventListener('click', async () => {
+    const val = document.getElementById('laragonPathInput').value.trim();
+    await window.api.laragonSaveConfig({ laragonPath: val });
+    await showAlert('Path Laragon disimpan.');
+  });
+
+  document.getElementById('btnStartAll').addEventListener('click', async () => {
+    const res = await window.api.laragonOpen();
+    if (!res.ok) {
+      await showAlert('Failed to start: ' + res.error);
+      return;
+    }
+    setTimeout(refreshLaragonStatus, 2500);
+  });
+
+  const setupNote = document.getElementById('setupNote');
+  if (localStorage.getItem('laragonNoteDismissed') === 'true') {
+    setupNote.classList.add('hidden');
+  }
+  document.getElementById('btnDismissNote').addEventListener('click', () => {
+    setupNote.classList.add('hidden');
+    localStorage.setItem('laragonNoteDismissed', 'true');
+  });
+
+  document.getElementById('btnReloadNginx').addEventListener('click', async () => {
+    const res = await window.api.laragonReload('nginx');
+    await showAlert(res.ok ? 'Nginx reloaded successfully.' : 'Failed to reload Nginx: ' + res.error);
+  });
+
+  document.getElementById('btnReloadApache').addEventListener('click', async () => {
+    const res = await window.api.laragonReload('apache');
+    await showAlert(res.ok ? 'Apache reloaded successfully.' : 'Failed to reload Apache: ' + res.error);
+  });
+
+  document.getElementById('btnRefreshStatus').addEventListener('click', () => refreshLaragonStatus());
+
+  document.getElementById('btnFindLogs').addEventListener('click', () => findLaragonLogs());
+
+  const btnToggleAuto = document.getElementById('btnToggleAutoRefresh');
+  btnToggleAuto.addEventListener('click', () => {
+    laragonAutoRefresh = !laragonAutoRefresh;
+    btnToggleAuto.textContent = laragonAutoRefresh ? '⏸ Pause Auto-refresh' : '▶ Resume Auto-refresh';
+  });
+
+  document.getElementById('btnLaragonCopy').addEventListener('click', () => {
+    navigator.clipboard.writeText(laragonLogLines.join('\n'));
+  });
+  document.getElementById('btnLaragonClear').addEventListener('click', () => {
+    laragonLogLines = [];
+    renderLaragonLogs();
+  });
+
+  const searchInput = document.getElementById('laragonSearchInput');
+  searchInput.addEventListener('input', () => doLaragonSearch(searchInput.value));
+  document.getElementById('btnLaragonNext').addEventListener('click', () => jumpLaragonMatch(1));
+  document.getElementById('btnLaragonPrev').addEventListener('click', () => jumpLaragonMatch(-1));
+
+  refreshLaragonStatus();
+  laragonStatusTimer = setInterval(refreshLaragonStatus, 5000);
+}
+
+async function refreshLaragonStatus() {
+  const grid = document.getElementById('laragonStatusGrid');
+  if (!grid) return;
+  const statuses = await window.api.laragonStatus();
+  grid.innerHTML = statuses
+    .map(
+      (s) =>
+        '<div class="status-badge">' +
+        '<span class="status-dot ' + (s.running ? 'running' : '') + '" style="margin-right:8px;"></span>' +
+        s.label +
+        '</div>'
+    )
+    .join('');
+
+  const anyRunning = statuses.some((s) => s.running);
+  const summaryDot = document.getElementById('laragonSummaryDot');
+  if (summaryDot) summaryDot.className = 'status-dot' + (anyRunning ? ' running' : '');
+}
+
+async function findLaragonLogs() {
+  const listEl = document.getElementById('logFileList');
+  listEl.innerHTML = '<div class="log-file-item">Scanning Laragon folder...</div>';
+  const files = await window.api.laragonFindLogs();
+  if (!files || files.length === 0) {
+    listEl.innerHTML = '<div class="log-file-item">No log files found. Make sure the Laragon path is correct.</div>';
+    return;
+  }
+  listEl.innerHTML = '';
+  files.forEach((f) => {
+    const item = document.createElement('div');
+    item.className = 'log-file-item' + (f === selectedLogFile ? ' active' : '');
+    item.textContent = f;
+    item.addEventListener('click', () => selectLogFile(f));
+    listEl.appendChild(item);
+  });
+}
+
+async function selectLogFile(filePath) {
+  selectedLogFile = filePath;
+  laragonLogOffset = null;
+  laragonLogLines = [];
+  document.querySelectorAll('.log-file-item').forEach((el) => {
+    el.classList.toggle('active', el.textContent === filePath);
+  });
+  await tailSelectedLog();
+  if (laragonLogTimer) clearInterval(laragonLogTimer);
+  laragonLogTimer = setInterval(() => {
+    if (laragonAutoRefresh) tailSelectedLog();
+  }, 2000);
+}
+
+async function tailSelectedLog() {
+  if (!selectedLogFile) return;
+  const result = await window.api.laragonTailLog(selectedLogFile, laragonLogOffset);
+  const newLines = result.lines || [];
+  laragonLogOffset = result.size;
+
+  if (newLines.length === 0) return;
+
+  laragonLogLines = laragonLogLines.concat(newLines);
+  if (laragonLogLines.length > 2000) {
+    laragonLogLines = laragonLogLines.slice(-2000);
+  }
+
+  const searchInput = document.getElementById('laragonSearchInput');
+  const term = searchInput ? searchInput.value : '';
+  if (term) {
+    doLaragonSearch(term);
+  } else {
+    const box = document.getElementById('laragonLogsBox');
+    if (box) {
+      newLines.forEach((line) => {
+        box.appendChild(document.createTextNode(line + '\n'));
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+}
+
+function renderLaragonLogs(highlightTerm) {
+  const box = document.getElementById('laragonLogsBox');
+  if (!box) return;
+  const text = laragonLogLines.join('\n');
+
+  if (!highlightTerm) {
+    box.textContent = text;
+    return;
+  }
+
+  const escaped = escapeHtml(text);
+  let idx = 0;
+  const pattern = escapeRegex(escapeHtml(highlightTerm));
+  const html = escaped.replace(new RegExp(pattern, 'gi'), (m) => {
+    const cls = idx === laragonMatchIndex ? 'current' : '';
+    idx++;
+    return '<mark class="' + cls + '">' + m + '</mark>';
+  });
+  box.innerHTML = html;
+}
+
+function doLaragonSearch(term) {
+  const countEl = document.getElementById('laragonSearchCount');
+  if (!term) {
+    laragonMatches = [];
+    laragonMatchIndex = -1;
+    if (countEl) countEl.textContent = '';
+    renderLaragonLogs();
+    return;
+  }
+  const text = laragonLogLines.join('\n');
+  const regex = new RegExp(escapeRegex(term), 'gi');
+  laragonMatches = [...text.matchAll(regex)];
+  laragonMatchIndex = laragonMatches.length > 0 ? 0 : -1;
+  if (countEl) countEl.textContent = laragonMatches.length > 0 ? (laragonMatchIndex + 1) + '/' + laragonMatches.length : '0/0';
+  renderLaragonLogs(term);
+  const box = document.getElementById('laragonLogsBox');
+  const current = box.querySelector('mark.current');
+  if (current) current.scrollIntoView({ block: 'center' });
+}
+
+function jumpLaragonMatch(dir) {
+  if (laragonMatches.length === 0) return;
+  laragonMatchIndex = (laragonMatchIndex + dir + laragonMatches.length) % laragonMatches.length;
+  const countEl = document.getElementById('laragonSearchCount');
+  if (countEl) countEl.textContent = (laragonMatchIndex + 1) + '/' + laragonMatches.length;
+  const searchInput = document.getElementById('laragonSearchInput');
+  renderLaragonLogs(searchInput.value);
+  const box = document.getElementById('laragonLogsBox');
+  const current = box.querySelector('mark.current');
+  if (current) current.scrollIntoView({ block: 'center' });
+}
+
+async function refreshProjects() {
+  projects = await window.api.listProjects();
+  renderProjectList();
+}
+
+document.getElementById('btnBrowse').addEventListener('click', async () => {
+  const folder = await window.api.pickFolder();
+  if (!folder) return;
+  document.getElementById('inPath').value = folder;
+  await runPortDetection(folder);
+});
+
+document.getElementById('inPath').addEventListener('blur', async (e) => {
+  const folder = e.target.value.trim();
+  if (folder) await runPortDetection(folder);
+});
+
+async function runPortDetection(folder) {
+  const suggestBox = document.getElementById('portSuggest');
+  suggestBox.innerHTML = '<span class="hint">Detecting port...</span>';
+  const candidates = await window.api.detectPort(folder);
+  if (!candidates || candidates.length === 0) {
+    suggestBox.innerHTML = '<span class="hint">Port not auto-detected, enter manually if known.</span>';
+    return;
+  }
+  suggestBox.innerHTML = '';
+  const label = document.createElement('span');
+  label.className = 'hint';
+  label.textContent = 'Detected:';
+  suggestBox.appendChild(label);
+  candidates.forEach((c) => {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = c.port + ' (' + c.source + ')';
+    chip.addEventListener('click', () => {
+      document.getElementById('inPort').value = c.port;
+    });
+    suggestBox.appendChild(chip);
+  });
+}
+
+document.getElementById('btnAdd').addEventListener('click', async () => {
+  const name = document.getElementById('inName').value.trim();
+  const folderPath = document.getElementById('inPath').value.trim();
+  const commandLine = document.getElementById('inCommand').value.trim();
+  const port = document.getElementById('inPort').value.trim();
+
+  if (!folderPath || !commandLine) {
+    await showAlert('Folder Path and Command are required.');
+    return;
+  }
+
+  await window.api.addProject({ name: name || folderPath, folderPath, commandLine, port });
+  document.getElementById('inName').value = '';
+  document.getElementById('inPath').value = '';
+  document.getElementById('inCommand').value = '';
+  document.getElementById('inPort').value = '';
+  document.getElementById('portSuggest').innerHTML = '';
+  await refreshProjects();
+});
+
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+    e.preventDefault();
+    const targetId = laragonPanelActive ? 'laragonSearchInput' : 'searchInput';
+    const el = document.getElementById(targetId);
+    if (el) el.focus();
+  }
+  if (e.key === 'Enter' && document.activeElement) {
+    if (document.activeElement.id === 'searchInput') {
+      jumpMatch(e.shiftKey ? -1 : 1);
+    } else if (document.activeElement.id === 'laragonSearchInput') {
+      jumpLaragonMatch(e.shiftKey ? -1 : 1);
+    }
+  }
+});
+
+window.api.onLog(({ id, line }) => {
+  if (!logsCache[id]) logsCache[id] = [];
+  logsCache[id].push(line);
+  if (id === activeId) {
+    const searchInput = document.getElementById('searchInput');
+    const term = searchInput ? searchInput.value : '';
+    const logsBox = document.getElementById('logsBox');
+    if (term) {
+      // While searching, keep rebuilding so highlighting stays accurate
+      doSearch(term);
+    } else if (logsBox) {
+      // Append directly (not a full re-render) to keep things smooth
+      // even when many lines arrive at once (e.g. during watch-mode reload)
+      logsBox.appendChild(document.createTextNode(line + '\n'));
+      logsBox.scrollTop = logsBox.scrollHeight;
+    }
+  }
+});
+
+window.api.onStatus(({ id, running }) => {
+  const proj = projects.find((p) => p.id === id);
+  if (proj) proj.running = running;
+  renderProjectList();
+});
+
+refreshProjects();
+</script>
+</body>
+</html>
