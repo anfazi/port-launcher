@@ -145,7 +145,40 @@ NOTES
   no Node.js required on other PCs), "electron-builder" can be used -
   just ask, and I'll set up the configuration.
 
+PINNING TO THE WINDOWS TASKBAR
+-------------------------------
+Windows does not allow pinning a .bat file directly to the taskbar
+(only real .exe targets can be pinned). Here's the workaround included
+in this folder:
+
+1. Double-click "make-shortcut.vbs" ONCE.
+   - This creates a shortcut called "Command Toggle Runner" on your
+     Desktop. A confirmation popup will appear when it's done.
+
+2. Right-click that new Desktop shortcut and choose "Pin to taskbar"
+   (or just drag the shortcut onto your taskbar).
+   - This works because the shortcut's target is wscript.exe (a real
+     executable) running "start-hidden.vbs" behind the scenes, instead
+     of pointing at launcher.bat directly.
+
+3. From now on, just click the taskbar icon to start the app - it runs
+   launcher.bat silently in the background (no black CMD window flash)
+   and opens the app window directly.
+
+Note: on first run (if node_modules isn't installed yet), there's a
+short delay with no visible progress window since it runs hidden - this
+is expected, just wait a few seconds for the Electron window to appear.
+If you'd rather see the install progress the first time, run
+"launcher.bat" directly (double-click it, not the shortcut) just once
+first, then use the pinned taskbar shortcut afterwards.
+
+If you ever move this project folder to a different location, re-run
+"make-shortcut.vbs" once to regenerate the shortcut with the correct
+new path (the old pinned shortcut would otherwise point to the wrong
+folder).
+
 PUSHING THIS TO GIT
+
 --------------------
 A .gitignore is included. The main thing it excludes is node_modules/
 (regenerated automatically on first run via launcher.bat, no need to

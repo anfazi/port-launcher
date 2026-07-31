@@ -19,6 +19,10 @@ npm-debug.log*
 .vscode/
 .idea/
 
+# Auto-generated shortcut (created by make-shortcut.vbs on the user's own
+# Desktop, not something that should live in/be committed to the repo)
+*.lnk
+
 # Environment files (if any secrets get added later)
 .env
 .env.local
