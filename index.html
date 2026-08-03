@@ -227,6 +227,17 @@
     border-radius: 4px;
     font-size: 10px;
   }
+  .port-live-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-left: 5px;
+    background: #6b7280;
+    vertical-align: middle;
+  }
+  .port-live-dot.in-use { background: var(--red); }
+  .port-live-dot.free { background: var(--green); }
   .project-item .row2 {
     display: flex;
     align-items: center;
@@ -472,6 +483,46 @@
   }
   .setup-note.hidden { display: none; }
 
+  .port-monitor-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: #0a0c10;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px 8px;
+  }
+  :root[data-theme="light"] .port-monitor-list { background: var(--card2); }
+  .port-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .port-row:last-child { border-bottom: none; }
+  .port-row .port-num {
+    font-weight: 700;
+    color: #7dd3fc;
+    min-width: 60px;
+    font-family: Consolas, monospace;
+  }
+  .port-row .proc-name { color: var(--text); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .port-row .pid-tag { color: var(--muted); font-family: Consolas, monospace; white-space: nowrap; }
+  .port-row button {
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 3px 9px;
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .port-row button:hover { background: #dc2626; }
+
   .toolbar {
     display: flex;
     gap: 8px;
@@ -627,6 +678,13 @@
       <div class="laragon-card-hint">Click to manage services & logs</div>
     </div>
 
+    <div class="laragon-card" id="portMonitorCard">
+      <div class="laragon-card-title">
+        <span>🔌 Port Monitor</span>
+      </div>
+      <div class="laragon-card-hint">See every port currently in use</div>
+    </div>
+
     <div class="project-list" id="projectList"></div>
 
     <div class="add-form">
@@ -749,6 +807,25 @@
   <div class="logs" id="laragonLogsBox" tabindex="0"></div>
 </template>
 
+<template id="portMonitorTemplate">
+  <div class="main-header">
+    <div>
+      <div class="title">Port Monitor</div>
+      <div class="subtitle">All TCP ports currently LISTENING on this machine</div>
+    </div>
+    <div class="action-row">
+      <button id="btnRefreshPorts">Refresh</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="search-box">
+      <input id="portMonitorSearch" placeholder="Filter by port, PID, or process name..." />
+    </div>
+    <span class="search-count" id="portMonitorCount"></span>
+  </div>
+  <div class="port-monitor-list" id="portMonitorList"></div>
+</template>
+
 <script>
 let projects = [];
 let activeId = null;
@@ -778,6 +855,9 @@ let laragonPanelActive = false;
 let laragonStatusTimer = null;
 let laragonLogTimer = null;
 let laragonAutoRefresh = true;
+let portMonitorPanelActive = false;
+let allPorts = [];
+let portMonitorScanned = false;
 let selectedLogFile = null;
 let laragonLogLines = [];
 let laragonLogOffset = null;
@@ -870,7 +950,7 @@ function renderProjectList() {
       '</div>' +
       '<div class="path" title="' + escapeHtml(p.path) + '">' + escapeHtml(p.path) + '</div>' +
       '<div class="cmd">' + escapeHtml(p.command) + ' ' + escapeHtml(p.args.join(' ')) +
-        (p.port ? ' <span class="port-badge">:' + p.port + '</span>' : '') +
+        (p.port ? ' <span class="port-badge">:' + p.port + '<span class="port-live-dot" data-port-live="' + p.port + '"></span></span>' : '') +
       '</div>' +
       '<div class="row2">' +
         '<div>' +
@@ -908,12 +988,44 @@ function renderProjectList() {
       }
     });
   });
+
+  applyPortIndicators();
+}
+
+// ==== LIVE PORT INDICATOR (per project, in the sidebar) ====
+let portStatusCache = {};
+let portPollTimer = null;
+
+async function pollProjectPorts() {
+  const ports = [...new Set(projects.filter((p) => p.port).map((p) => p.port))];
+  for (const port of ports) {
+    try {
+      const results = await window.api.checkPort(port);
+      portStatusCache[port] = results.length > 0;
+    } catch (e) {
+      // ignore, keep previous cached value
+    }
+  }
+  applyPortIndicators();
+}
+
+function applyPortIndicators() {
+  document.querySelectorAll('[data-port-live]').forEach((el) => {
+    const port = el.getAttribute('data-port-live');
+    const inUse = portStatusCache[port];
+    el.classList.remove('in-use', 'free');
+    if (inUse === undefined) return;
+    el.classList.add(inUse ? 'in-use' : 'free');
+    el.title = inUse ? ('Port ' + port + ' is in use') : ('Port ' + port + ' is free');
+  });
 }
 
 async function selectProject(id) {
   stopAllTimers();
   laragonPanelActive = false;
+  portMonitorPanelActive = false;
   document.getElementById('laragonCard').classList.remove('active');
+  document.getElementById('portMonitorCard').classList.remove('active');
 
   activeId = id;
   renderProjectList();
@@ -1094,7 +1206,9 @@ async function openLaragonPanel() {
   stopAllTimers();
   activeId = null;
   laragonPanelActive = true;
+  portMonitorPanelActive = false;
   document.getElementById('laragonCard').classList.add('active');
+  document.getElementById('portMonitorCard').classList.remove('active');
   renderProjectList();
 
   const tpl = document.getElementById('laragonTemplate').content.cloneNode(true);
@@ -1300,6 +1414,92 @@ function jumpLaragonMatch(dir) {
   const box = document.getElementById('laragonLogsBox');
   const current = box.querySelector('mark.current');
   if (current) current.scrollIntoView({ block: 'center' });
+}
+
+// ==== PORT MONITOR PANEL ====
+
+document.getElementById('portMonitorCard').addEventListener('click', () => openPortMonitorPanel());
+
+async function openPortMonitorPanel() {
+  stopAllTimers();
+  activeId = null;
+  laragonPanelActive = false;
+  portMonitorPanelActive = true;
+  document.getElementById('laragonCard').classList.remove('active');
+  document.getElementById('portMonitorCard').classList.add('active');
+  renderProjectList();
+
+  const tpl = document.getElementById('portMonitorTemplate').content.cloneNode(true);
+  mainContent.innerHTML = '';
+  mainContent.appendChild(tpl);
+
+  document.getElementById('btnRefreshPorts').addEventListener('click', () => refreshPortMonitor());
+  const searchInput = document.getElementById('portMonitorSearch');
+  searchInput.addEventListener('input', () => renderPortMonitorList(searchInput.value));
+
+  renderPortMonitorList('');
+}
+
+async function refreshPortMonitor() {
+  const listEl = document.getElementById('portMonitorList');
+  if (!listEl) return;
+  listEl.innerHTML = '<div class="port-row">Scanning...</div>';
+  allPorts = await window.api.listAllPorts();
+  portMonitorScanned = true;
+  const searchInput = document.getElementById('portMonitorSearch');
+  renderPortMonitorList(searchInput ? searchInput.value : '');
+}
+
+function renderPortMonitorList(filterTerm) {
+  const listEl = document.getElementById('portMonitorList');
+  const countEl = document.getElementById('portMonitorCount');
+  if (!listEl) return;
+
+  if (!portMonitorScanned) {
+    if (countEl) countEl.textContent = '';
+    listEl.innerHTML = '<div class="port-row">Click "Refresh" to scan ports currently in use.</div>';
+    return;
+  }
+
+  let items = allPorts;
+  if (filterTerm) {
+    const term = filterTerm.toLowerCase();
+    items = allPorts.filter((p) =>
+      String(p.port).includes(term) ||
+      String(p.pid).includes(term) ||
+      (p.processName || '').toLowerCase().includes(term)
+    );
+  }
+
+  if (countEl) countEl.textContent = items.length + ' port' + (items.length === 1 ? '' : 's');
+
+  if (items.length === 0) {
+    listEl.innerHTML = '<div class="port-row">No matching ports found.</div>';
+    return;
+  }
+
+  listEl.innerHTML = items.map((p) =>
+    '<div class="port-row">' +
+      '<span class="port-num">:' + escapeHtml(String(p.port)) + '</span>' +
+      '<span class="proc-name" title="' + escapeHtml(p.processName || 'Unknown') + '">' + escapeHtml(p.processName || 'Unknown') + '</span>' +
+      '<span class="pid-tag">PID ' + escapeHtml(String(p.pid)) + '</span>' +
+      '<button data-kill-pid="' + escapeHtml(String(p.pid)) + '">Kill</button>' +
+    '</div>'
+  ).join('');
+
+  listEl.querySelectorAll('[data-kill-pid]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const pid = btn.getAttribute('data-kill-pid');
+      btn.disabled = true;
+      btn.textContent = 'Killing...';
+      const res = await window.api.killPort(pid);
+      if (res.ok) {
+        await refreshPortMonitor();
+      } else {
+        btn.textContent = 'Failed';
+      }
+    });
+  });
 }
 
 async function refreshProjects() {

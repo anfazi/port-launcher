@@ -243,6 +243,53 @@ ipcMain.handle('port:check', async (event, port) => {
   return await checkPort(port);
 });
 
+// Lists every TCP port currently in LISTENING state on the machine,
+// with the owning PID and process name resolved via tasklist.
+function getAllListeningPorts() {
+  return new Promise((resolve) => {
+    exec('netstat -ano -p TCP', { maxBuffer: 1024 * 1024 * 10 }, (err, stdout) => {
+      if (err || !stdout) return resolve([]);
+      const lines = stdout.split('\n').map((l) => l.trim()).filter(Boolean);
+      const results = [];
+      lines.forEach((line) => {
+        const parts = line.split(/\s+/);
+        if (parts[0].toUpperCase() !== 'TCP') return;
+        if (!line.toUpperCase().includes('LISTENING')) return;
+        const localAddress = parts[1] || '';
+        const pid = parts[parts.length - 1];
+        const portMatch = localAddress.match(/:(\d+)$/);
+        if (!portMatch) return;
+        results.push({ port: Number(portMatch[1]), pid, localAddress });
+      });
+
+      const seen = new Set();
+      const deduped = results.filter((r) => {
+        const key = r.port + '_' + r.pid;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      deduped.sort((a, b) => a.port - b.port);
+
+      exec('tasklist /FO CSV /NH', { maxBuffer: 1024 * 1024 * 10 }, (err2, stdout2) => {
+        const nameByPid = {};
+        if (!err2 && stdout2) {
+          stdout2.split('\n').forEach((line) => {
+            const cols = line.split('","').map((c) => c.replace(/(^"|"$)/g, ''));
+            if (cols.length >= 2) nameByPid[cols[1]] = cols[0];
+          });
+        }
+        deduped.forEach((r) => { r.processName = nameByPid[r.pid] || 'Unknown'; });
+        resolve(deduped);
+      });
+    });
+  });
+}
+
+ipcMain.handle('ports:list-all', async () => {
+  return await getAllListeningPorts();
+});
+
 ipcMain.handle('port:kill', async (event, pid) => {
   return new Promise((resolve) => {
     exec(`taskkill /PID ${pid} /F`, (err) => {
