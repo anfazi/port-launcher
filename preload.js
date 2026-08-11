@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   updateProject: (data) => ipcRenderer.invoke('projects:update', data),
   getLogs: (id) => ipcRenderer.invoke('get-logs', id),
   toggle: (id, shouldRun) => ipcRenderer.send('toggle', { id, shouldRun }),
+  setAutoClear: (value) => ipcRenderer.send('config:autoclear', value),
 
   checkPort: (port) => ipcRenderer.invoke('port:check', port),
   killPort: (pid) => ipcRenderer.invoke('port:kill', pid),
@@ -25,5 +26,6 @@ contextBridge.exposeInMainWorld('api', {
   laragonTailLog: (filePath, fromOffset) => ipcRenderer.invoke('laragon:tail-log', { filePath, fromOffset }),
 
   onLog: (callback) => ipcRenderer.on('log', (event, payload) => callback(payload)),
+  onLogClear: (callback) => ipcRenderer.on('log-clear', (event, payload) => callback(payload)),
   onStatus: (callback) => ipcRenderer.on('status', (event, payload) => callback(payload)),
 });

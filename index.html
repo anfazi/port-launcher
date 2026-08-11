@@ -560,6 +560,17 @@
     white-space: nowrap;
   }
   .toolbar button:hover { border-color: var(--accent); }
+  .autoclear-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .autoclear-toggle input { cursor: pointer; margin: 0; }
 
   .logs {
     flex: 1;
@@ -736,6 +747,9 @@
     <button id="btnNext">Next</button>
     <button id="btnCopy">Copy All</button>
     <button id="btnClear">Clear</button>
+    <label class="autoclear-toggle" title="Clear logs automatically on each hot-reload to keep the app fast">
+      <input type="checkbox" id="chkAutoClear" /> Auto-clear on reload
+    </label>
   </div>
   <div class="logs" id="logsBox" tabindex="0"></div>
 </template>
@@ -832,6 +846,32 @@ let activeId = null;
 let logsCache = {};
 let matches = [];
 let matchIndex = -1;
+
+// Cap the in-memory log cache per project so a long dev session can't grow it
+// without bound (the main source of lag). Matches the cap in main.js.
+const MAX_LOG_LINES = 2000;
+let logRenderScheduled = false;
+
+// Auto-clear-on-reload preference (default on). Persisted locally and mirrored
+// to the main process, which does the actual reload detection + wipe.
+let autoClearOnReload = localStorage.getItem('autoClearOnReload') !== 'false';
+if (window.api && window.api.setAutoClear) window.api.setAutoClear(autoClearOnReload);
+
+// Rebuild the log view at most once per animation frame. Appending a node and
+// forcing scroll on every incoming line caused a reflow per line, which janked
+// hard during hot-reload bursts; coalescing keeps it smooth.
+function scheduleLiveLogRender() {
+  if (logRenderScheduled) return;
+  logRenderScheduled = true;
+  requestAnimationFrame(() => {
+    logRenderScheduled = false;
+    const logsBox = document.getElementById('logsBox');
+    if (!logsBox) return;
+    const nearBottom = logsBox.scrollHeight - logsBox.scrollTop - logsBox.clientHeight < 60;
+    logsBox.textContent = (logsCache[activeId] || []).join('\n');
+    if (nearBottom) logsBox.scrollTop = logsBox.scrollHeight;
+  });
+}
 
 // ==== DARK / LIGHT MODE ====
 function applyTheme(theme) {
@@ -1054,6 +1094,16 @@ async function selectProject(id) {
     logsCache[activeId] = [];
     renderLogs();
   });
+
+  const chkAutoClear = document.getElementById('chkAutoClear');
+  if (chkAutoClear) {
+    chkAutoClear.checked = autoClearOnReload;
+    chkAutoClear.addEventListener('change', () => {
+      autoClearOnReload = chkAutoClear.checked;
+      localStorage.setItem('autoClearOnReload', String(autoClearOnReload));
+      window.api.setAutoClear(autoClearOnReload);
+    });
+  }
 
   searchInput.addEventListener('input', () => doSearch(searchInput.value));
   document.getElementById('btnNext').addEventListener('click', () => jumpMatch(1));
@@ -1582,20 +1632,33 @@ window.addEventListener('keydown', (e) => {
 window.api.onLog(({ id, line }) => {
   if (!logsCache[id]) logsCache[id] = [];
   logsCache[id].push(line);
-  if (id === activeId) {
-    const searchInput = document.getElementById('searchInput');
-    const term = searchInput ? searchInput.value : '';
-    const logsBox = document.getElementById('logsBox');
-    if (term) {
-      // While searching, keep rebuilding so highlighting stays accurate
-      doSearch(term);
-    } else if (logsBox) {
-      // Append directly (not a full re-render) to keep things smooth
-      // even when many lines arrive at once (e.g. during watch-mode reload)
-      logsBox.appendChild(document.createTextNode(line + '\n'));
-      logsBox.scrollTop = logsBox.scrollHeight;
-    }
+  // Keep the cache bounded so long dev sessions don't grow it forever and lag
+  if (logsCache[id].length > MAX_LOG_LINES) {
+    logsCache[id].splice(0, logsCache[id].length - MAX_LOG_LINES);
   }
+  if (id !== activeId) return;
+
+  const searchInput = document.getElementById('searchInput');
+  const term = searchInput ? searchInput.value : '';
+  if (term) {
+    // While searching, keep rebuilding so highlighting stays accurate
+    doSearch(term);
+  } else {
+    // Coalesce DOM updates to one render per frame — even when many lines
+    // arrive at once (e.g. during watch-mode reload)
+    scheduleLiveLogRender();
+  }
+});
+
+// Main process wipes a project's logs when it detects a hot-reload; mirror that
+// in the renderer so the accumulated view doesn't keep the old (heavy) content.
+window.api.onLogClear(({ id }) => {
+  logsCache[id] = [];
+  if (id !== activeId) return;
+  const logsBox = document.getElementById('logsBox');
+  if (logsBox) logsBox.textContent = '';
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput && searchInput.value) doSearch(searchInput.value);
 });
 
 window.api.onStatus(({ id, running }) => {

@@ -14,6 +14,7 @@ let projects = [];       // [{ id, name, path, command, args: [] }]
 let children = {};       // id -> child process
 let logsById = {};       // id -> array of log lines
 let laragonConfig = { laragonPath: '' };
+let autoClearOnReload = true; // wipe accumulated logs on each hot-reload (toggled from UI)
 
 function loadLaragonConfig() {
   try {
@@ -79,9 +80,36 @@ function stripAnsi(str) {
   return str.replace(/[\u001b\u009b][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]/g, '');
 }
 
+// Dev-server output that signals a hot-reload / restart is starting. When one
+// of these appears we wipe the accumulated logs so they don't pile up (which
+// was making the app lag) and the user only sees the fresh reload's output.
+const RELOAD_MARKERS = [
+  /file change detected/i,                     // tsc --watch / NestJS
+  /restarting due to changes/i,                // nodemon
+  /\[nodemon\]\s+starting/i,                    // nodemon
+  /compiling\.\.\./i,                           // webpack / Next.js / Angular
+  /\[vite\][^\r\n]*(hmr update|page reload)/i,  // vite
+  /\bhmr\b[^\r\n]*update/i,                      // generic HMR
+];
+
+function isReloadMarker(text) {
+  return RELOAD_MARKERS.some((re) => re.test(text));
+}
+
+function clearLogs(id) {
+  logsById[id] = [];
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('log-clear', { id });
+  }
+}
+
 function pushLog(id, line) {
-  const time = new Date().toLocaleTimeString('en-US');
   const clean = stripAnsi(line);
+  // Auto-wipe the moment a hot-reload begins so logs never accumulate and lag
+  if (autoClearOnReload && isReloadMarker(clean)) {
+    clearLogs(id);
+  }
+  const time = new Date().toLocaleTimeString('en-US');
   const full = `[${time}] ${clean}`;
   if (!logsById[id]) logsById[id] = [];
   logsById[id].push(full);
@@ -205,6 +233,10 @@ ipcMain.handle('projects:update', (event, { id, port }) => {
 
 ipcMain.handle('get-logs', (event, id) => {
   return logsById[id] || [];
+});
+
+ipcMain.on('config:autoclear', (event, value) => {
+  autoClearOnReload = !!value;
 });
 
 ipcMain.on('toggle', (event, { id, shouldRun }) => {
