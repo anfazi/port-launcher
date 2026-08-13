@@ -7,7 +7,8 @@ A lightweight Windows desktop app for starting, stopping, and monitoring local d
 - **Project management** — add any folder + command (`yarn start:dev`, `npm run start`, ...), toggle it on/off with a switch, and watch live stdout/stderr in a searchable log panel.
 - **Grouped, searchable overview** — every project shown as a card, grouped by an optional **Group** field (with autocomplete from your existing groups), filterable by name/path/command/group. Run/Stop everything at once, or scoped to one group. Click a group's name to collapse/expand it.
 - **Open in browser** — jump straight to `http://localhost:<port>` for any running project with a port set, one click from its card.
-- **Auto-detection** — picking a project folder scans it for a listening port (`.env`, `app.listen(...)`) and for `package.json` `"scripts"`, offering both as one-click suggestions. Manual entry always still works.
+- **Auto-detection (folder)** — picking a project folder scans it for a listening port (`.env`, `app.listen(...)`) and for `package.json` `"scripts"`, offering both as one-click suggestions. Manual entry always still works.
+- **Auto-detection (running server) + starting indicator** — when you start a project, its card shows a "Starting…" progress bar until the server's port is confirmed. The port is detected by watching stdout for it (fast path) and, in parallel, by scanning which port is actually `LISTENING` under the started process's tree (fallback for servers that don't print a recognizable port line) - whichever resolves first fills in the Port field if it wasn't set already. Gives up after 30s so the indicator never spins forever.
 - **Edit Project** — change a project's name, folder, command, port, or group after the fact, from its card or its log panel.
 - **Port Monitor** — every TCP port currently `LISTENING` on the machine, with owning PID and process name, and a one-click kill.
 - **Per-project port check** — "Check Port" shows what's bound to a project's port and lets you kill a stuck process (the classic `EADDRINUSE` fix).
@@ -116,6 +117,7 @@ src/
     projectStore.js           Project list persistence + CRUD
     laragonConfigStore.js     Laragon path persistence
     processManager.js         Start/stop child processes
+    portDetector.js            Detects a just-started server's port (log line + process-tree poll)
     logStore.js                In-memory log buffer + hot-reload auto-clear
     portUtils.js                netstat/tasklist/taskkill wrappers
     scriptDetector.js           Port + package.json script detection
