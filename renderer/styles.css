@@ -278,6 +278,27 @@ html, body {
 .card-edit-btn:hover { border-color: var(--accent); color: var(--text); }
 
 /* ===== PROJECT OVERVIEW (grouped grid + search) ===== */
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.group-header .section-title { margin: 0; }
+.group-actions { display: flex; gap: 6px; }
+.group-run-btn,
+.group-stop-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 3px 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+.group-run-btn:hover { border-color: var(--green); color: var(--green); }
+.group-stop-btn:hover { border-color: var(--red); color: var(--red); }
 .project-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));

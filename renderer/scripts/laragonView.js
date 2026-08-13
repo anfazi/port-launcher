@@ -28,7 +28,7 @@ async function openLaragonPanel() {
   mainContent.appendChild(tpl);
 
   setIcon('btnStartAllIcon', 'play');
-  setIcon('btnLaragonBrowseIcon', 'folderOpen');
+  setIcon('btnLaragonBrowseIcon', 'file');
   setIcon('btnToggleAutoRefreshIcon', 'pause');
 
   const cfg = await window.api.laragonGetConfig();

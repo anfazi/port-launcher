@@ -2,8 +2,11 @@
 // modal (replaces native confirm/alert/prompt, which can freeze clicks in
 // Electron), and dark/light theme handling.
 
+// Escapes text for safe use in both HTML content and "quoted" attribute
+// values (e.g. title="...", data-group="...") - group/project names are
+// free text from the Add/Edit form and can contain quotes.
 function escapeHtml(str) {
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function escapeRegex(str) {

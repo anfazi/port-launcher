@@ -161,6 +161,29 @@ function wireProjectCardEvents(container) {
       openEditModal(el.getAttribute('data-edit-id'));
     });
   });
+
+  container.querySelectorAll('.group-run-btn').forEach((el) => {
+    el.addEventListener('click', () => {
+      const groupName = el.getAttribute('data-group');
+      projectsInGroup(groupName)
+        .filter((p) => !p.running)
+        .forEach((p) => window.api.toggle(p.id, true));
+    });
+  });
+
+  container.querySelectorAll('.group-stop-btn').forEach((el) => {
+    el.addEventListener('click', async () => {
+      const groupName = el.getAttribute('data-group');
+      const running = projectsInGroup(groupName).filter((p) => p.running);
+      if (running.length === 0) return;
+      const ok = await showConfirm('Stop all ' + running.length + ' running project' + (running.length === 1 ? '' : 's') + ' in "' + groupName + '"?');
+      if (ok) running.forEach((p) => window.api.toggle(p.id, false));
+    });
+  });
+}
+
+function projectsInGroup(groupName) {
+  return projects.filter((p) => (p.group || 'Ungrouped') === groupName);
 }
 
 function renderProjectOverview() {
@@ -185,7 +208,13 @@ function renderProjectOverview() {
     .map(
       (group) =>
         '<div class="group-section">' +
-          '<div class="section-title">' + escapeHtml(group.name) + '</div>' +
+          '<div class="group-header">' +
+            '<div class="section-title">' + escapeHtml(group.name) + '</div>' +
+            '<div class="group-actions">' +
+              '<button class="group-run-btn" data-group="' + escapeHtml(group.name) + '" title="Run all in ' + escapeHtml(group.name) + '">' + ICONS.play + '</button>' +
+              '<button class="group-stop-btn" data-group="' + escapeHtml(group.name) + '" title="Stop all in ' + escapeHtml(group.name) + '">' + ICONS.stop + '</button>' +
+            '</div>' +
+          '</div>' +
           '<div class="project-grid">' + group.items.map(renderProjectCardHtml).join('') + '</div>' +
         '</div>'
     )
