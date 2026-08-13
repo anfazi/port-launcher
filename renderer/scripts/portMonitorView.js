@@ -16,7 +16,7 @@ async function openPortMonitorPanel() {
   const searchInput = document.getElementById('portMonitorSearch');
   searchInput.addEventListener('input', () => renderPortMonitorList(searchInput.value));
 
-  renderPortMonitorList('');
+  await refreshPortMonitor();
 }
 
 async function refreshPortMonitor() {

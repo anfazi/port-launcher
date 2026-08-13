@@ -69,7 +69,7 @@ From a card you can:
 
 ### Port Monitor
 
-Click the **Port Monitor** tab, then **Refresh** to scan every TCP port currently `LISTENING`, with its PID and process name. Filter the list and kill any entry directly.
+Click the **Port Monitor** tab and it scans immediately - every TCP port currently `LISTENING`, with its PID and process name. Click **Refresh** any time to re-scan. Filter the list and kill any entry directly.
 
 ### Laragon panel
 
