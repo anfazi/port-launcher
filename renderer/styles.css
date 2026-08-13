@@ -261,21 +261,23 @@ html, body {
 .project-item .row2-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
-.card-edit-btn {
+/* Shared square icon-only buttons on a card's bottom row: open in
+   browser, edit, delete - always in that order, always this same size. */
+.card-icon-btn {
   background: none;
   border: 1px solid var(--border);
   color: var(--muted);
   border-radius: 6px;
-  padding: 3px 9px;
-  font-size: 11px;
+  padding: 4px 6px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
 }
-.card-edit-btn:hover { border-color: var(--accent); color: var(--text); }
+.card-icon-btn:hover { border-color: var(--accent); color: var(--text); }
+.card-icon-btn.remove-btn:hover { border-color: var(--red); color: var(--red); }
 
 /* ===== PROJECT OVERVIEW (grouped grid + search) ===== */
 .group-header {
@@ -346,19 +348,6 @@ html, body {
 }
 input:checked + .slider { background-color: var(--green); }
 input:checked + .slider:before { transform: translateX(18px); }
-
-.remove-btn {
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 14px;
-  cursor: pointer;
-  padding: 2px 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.remove-btn:hover { color: var(--red); }
 
 .add-form {
   border-top: 1px solid var(--border);

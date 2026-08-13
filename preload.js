@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('api', {
   checkPort: (port) => ipcRenderer.invoke('port:check', port),
   killPort: (pid) => ipcRenderer.invoke('port:kill', pid),
   listAllPorts: () => ipcRenderer.invoke('ports:list-all'),
+  openPortInBrowser: (port) => ipcRenderer.invoke('port:open-in-browser', port),
   openCmd: (folderPath) => ipcRenderer.invoke('open-cmd', folderPath),
   pickFolder: () => ipcRenderer.invoke('dialog:pick-folder'),
   detectPort: (folderPath) => ipcRenderer.invoke('detect-port', folderPath),

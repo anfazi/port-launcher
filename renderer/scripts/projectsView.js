@@ -106,7 +106,10 @@ function renderProjectCardHtml(p) {
     '<div class="project-item project-card" data-open-id="' + p.id + '">' +
       '<div class="row1">' +
         '<span class="name" title="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + '</span>' +
-        '<button class="remove-btn" data-id="' + p.id + '" title="Remove project">' + ICONS.trash + '</button>' +
+        '<label class="switch" onclick="event.stopPropagation()">' +
+          '<input type="checkbox" ' + (p.running ? 'checked' : '') + ' data-toggle-id="' + p.id + '">' +
+          '<span class="slider"></span>' +
+        '</label>' +
       '</div>' +
       '<div class="path" title="' + escapeHtml(p.path) + '">' + escapeHtml(p.path) + '</div>' +
       '<div class="cmd">' + escapeHtml(p.command) + ' ' + escapeHtml(p.args.join(' ')) +
@@ -118,11 +121,9 @@ function renderProjectCardHtml(p) {
           '<span class="status-text">' + (p.running ? 'Running' : 'Stopped') + '</span>' +
         '</div>' +
         '<div class="row2-actions">' +
-          '<button class="card-edit-btn" data-edit-id="' + p.id + '" title="Edit project">' + ICONS.pencil + ' Edit</button>' +
-          '<label class="switch" onclick="event.stopPropagation()">' +
-            '<input type="checkbox" ' + (p.running ? 'checked' : '') + ' data-toggle-id="' + p.id + '">' +
-            '<span class="slider"></span>' +
-          '</label>' +
+          (p.port ? '<button class="card-icon-btn card-browser-btn" data-open-port="' + p.port + '" title="Open :' + p.port + ' in browser">' + ICONS.globe + '</button>' : '') +
+          '<button class="card-icon-btn card-edit-btn" data-edit-id="' + p.id + '" title="Edit project">' + ICONS.pencil + '</button>' +
+          '<button class="card-icon-btn remove-btn" data-id="' + p.id + '" title="Remove project">' + ICONS.trash + '</button>' +
         '</div>' +
       '</div>' +
     '</div>'
@@ -132,7 +133,7 @@ function renderProjectCardHtml(p) {
 function wireProjectCardEvents(container) {
   container.querySelectorAll('[data-open-id]').forEach((card) => {
     card.addEventListener('click', (e) => {
-      if (e.target.closest('.remove-btn, .card-edit-btn, .switch')) return;
+      if (e.target.closest('.card-icon-btn, .switch')) return;
       selectProject(card.getAttribute('data-open-id'));
     });
   });
@@ -159,6 +160,13 @@ function wireProjectCardEvents(container) {
     el.addEventListener('click', (e) => {
       e.stopPropagation();
       openEditModal(el.getAttribute('data-edit-id'));
+    });
+  });
+
+  container.querySelectorAll('.card-browser-btn').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.api.openPortInBrowser(el.getAttribute('data-open-port'));
     });
   });
 

@@ -5,7 +5,8 @@ A lightweight Windows desktop app for starting, stopping, and monitoring local d
 ## Features
 
 - **Project management** — add any folder + command (`yarn start:dev`, `npm run start`, ...), toggle it on/off with a switch, and watch live stdout/stderr in a searchable log panel.
-- **Grouped, searchable overview** — every project shown as a card, grouped by an optional **Group** field (with autocomplete from your existing groups), filterable by name/path/command/group.
+- **Grouped, searchable overview** — every project shown as a card, grouped by an optional **Group** field (with autocomplete from your existing groups), filterable by name/path/command/group. Run/Stop everything at once, or scoped to one group.
+- **Open in browser** — jump straight to `http://localhost:<port>` for any project with a port set, one click from its card.
 - **Auto-detection** — picking a project folder scans it for a listening port (`.env`, `app.listen(...)`) and for `package.json` `"scripts"`, offering both as one-click suggestions. Manual entry always still works.
 - **Edit Project** — change a project's name, folder, command, port, or group after the fact, from its card or its log panel.
 - **Port Monitor** — every TCP port currently `LISTENING` on the machine, with owning PID and process name, and a one-click kill.
@@ -50,13 +51,12 @@ Click **+ Add Project**.
 
 ### The Project view (default on launch)
 
-Every project appears as a card, grouped by its Group field ("Ungrouped" last). Use the search box to filter by name, path, command, or group.
+Every project appears as a card, grouped by its Group field ("Ungrouped" last). Use the search box to filter by name, path, command, or group. **Run All** / **Stop All** in the header act on every project; each group heading has its own Run/Stop pair scoped to just that group.
 
 From a card you can:
-- Flip the switch to start/stop the command.
-- Click **Edit** to change name/path/command/port/group.
+- Flip the switch (top-right) to start/stop the command.
 - Click the card body to open its log panel.
-- Click **x** to remove it (stops the process first, with a confirmation).
+- Use the icon row (bottom-right): open the project's port in your browser (only shown once a port is set), edit the project, or delete it (stops the process first, with a confirmation).
 
 ### The log panel
 
@@ -147,6 +147,7 @@ No bundler or build step: the renderer is loaded directly via `<script src="..."
 - Actions that take user-controlled paths (opening a terminal in a project folder, launching/reloading Laragon) use `spawn`/`execFile` with argument arrays rather than interpolated shell strings, plus path-existence and character validation, to avoid OS command injection.
 - Port and PID values are validated as plain integers before being passed to `taskkill`.
 - Port lookups (`Check Port`, Port Monitor) parse `netstat` output in JavaScript rather than piping untrusted input through `findstr`.
+- "Open in browser" only ever sends a bare port number over IPC; the `http://localhost:<port>` URL passed to `shell.openExternal` is built and validated in the main process, never a renderer-supplied string.
 
 ## Pinning to the taskbar
 
