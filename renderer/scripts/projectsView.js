@@ -61,6 +61,20 @@ function openProjectOverview() {
     renderProjectOverview();
   });
 
+  setIcon('btnRunAllIcon', 'play');
+  setIcon('btnStopAllIcon', 'stop');
+
+  document.getElementById('btnRunAllProjects').addEventListener('click', () => {
+    projects.filter((p) => !p.running).forEach((p) => window.api.toggle(p.id, true));
+  });
+
+  document.getElementById('btnStopAllProjects').addEventListener('click', async () => {
+    const running = projects.filter((p) => p.running);
+    if (running.length === 0) return;
+    const ok = await showConfirm('Stop all ' + running.length + ' running project' + (running.length === 1 ? '' : 's') + '?');
+    if (ok) running.forEach((p) => window.api.toggle(p.id, false));
+  });
+
   renderProjectOverview();
 }
 
@@ -92,7 +106,7 @@ function renderProjectCardHtml(p) {
     '<div class="project-item project-card" data-open-id="' + p.id + '">' +
       '<div class="row1">' +
         '<span class="name" title="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + '</span>' +
-        '<button class="remove-btn" data-id="' + p.id + '" title="Remove project">x</button>' +
+        '<button class="remove-btn" data-id="' + p.id + '" title="Remove project">' + ICONS.trash + '</button>' +
       '</div>' +
       '<div class="path" title="' + escapeHtml(p.path) + '">' + escapeHtml(p.path) + '</div>' +
       '<div class="cmd">' + escapeHtml(p.command) + ' ' + escapeHtml(p.args.join(' ')) +
@@ -104,7 +118,7 @@ function renderProjectCardHtml(p) {
           '<span class="status-text">' + (p.running ? 'Running' : 'Stopped') + '</span>' +
         '</div>' +
         '<div class="row2-actions">' +
-          '<button class="card-edit-btn" data-edit-id="' + p.id + '" title="Edit project">Edit</button>' +
+          '<button class="card-edit-btn" data-edit-id="' + p.id + '" title="Edit project">' + ICONS.pencil + ' Edit</button>' +
           '<label class="switch" onclick="event.stopPropagation()">' +
             '<input type="checkbox" ' + (p.running ? 'checked' : '') + ' data-toggle-id="' + p.id + '">' +
             '<span class="slider"></span>' +
@@ -234,6 +248,7 @@ async function selectProject(id) {
   projectSearch.reset();
   projectSearch.render(logsBox, '');
 
+  setIcon('btnEditProjectIcon', 'pencil');
   document.getElementById('btnBackToProjects').addEventListener('click', () => openProjectOverview());
   document.getElementById('btnEditProject').addEventListener('click', () => openEditModal(activeId));
 

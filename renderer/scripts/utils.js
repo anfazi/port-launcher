@@ -84,7 +84,7 @@ function showPrompt(message, placeholder) {
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   const btn = document.getElementById('btnThemeToggle');
-  if (btn) btn.textContent = theme === 'light' ? '☀️' : '🌙';
+  if (btn) btn.innerHTML = theme === 'light' ? ICONS.sun : ICONS.moon;
   localStorage.setItem('theme', theme);
 }
 

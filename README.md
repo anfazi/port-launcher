@@ -1,4 +1,4 @@
-# Command Toggle Runner
+# Port Launcher
 
 A lightweight Windows desktop app for starting, stopping, and monitoring local dev-server commands — with an integrated port inspector and a Laragon control panel. Built with Electron and no bundler: plain HTML/CSS/JS in the renderer, plain CommonJS modules in the main process.
 
@@ -95,11 +95,13 @@ Click the moon/sun icon at the top of the sidebar. Your preference is remembered
 Nothing project-specific lives in this repo folder. Your project list and Laragon path are stored by Electron in your user profile:
 
 ```
-%APPDATA%\yarn-toggle-electron\projects.json
-%APPDATA%\yarn-toggle-electron\laragon.json
+%APPDATA%\port-launcher\projects.json
+%APPDATA%\port-launcher\laragon.json
 ```
 
 A fresh clone or pull on a new machine starts with an empty project list and the default Laragon path — nothing machine-specific to worry about leaking into the repo.
+
+> This app was previously named `yarn-toggle-electron`. On first launch after updating, it automatically copies `projects.json`/`laragon.json` from the old `%APPDATA%\yarn-toggle-electron\` folder if the new one doesn't have them yet, so existing installs keep their saved projects.
 
 ## Project structure
 
@@ -150,7 +152,7 @@ No bundler or build step: the renderer is loaded directly via `<script src="..."
 
 Windows won't let you pin a `.bat` file directly (only real `.exe` targets can be pinned):
 
-1. Double-click `make-shortcut.vbs` once — it creates a "Command Toggle Runner" shortcut on your Desktop (pointing at `wscript.exe` running `start-hidden.vbs`, which is a real executable and thus pinnable).
+1. Double-click `make-shortcut.vbs` once — it creates a "Port Launcher" shortcut on your Desktop (pointing at `wscript.exe` running `start-hidden.vbs`, which is a real executable and thus pinnable).
 2. Right-click that shortcut and choose **Pin to taskbar** (or drag it there).
 3. From then on, the taskbar icon runs `launcher.bat` silently in the background and opens the app window directly.
 

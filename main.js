@@ -24,6 +24,8 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  require('./src/lib/legacyUserData').migrateFromLegacyFolder();
+
   // Required only once the app is ready: these modules resolve
   // app.getPath('userData') at load time to locate their JSON stores.
   windowContext = require('./src/lib/windowContext');

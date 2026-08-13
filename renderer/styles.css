@@ -60,6 +60,9 @@ html, body {
   font-size: 14px;
   cursor: pointer;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .theme-toggle-btn:hover { border-color: var(--accent); }
 .sidebar-header h1 {
@@ -98,7 +101,21 @@ html, body {
   color: var(--text);
   background: var(--card);
 }
-.nav-tab .nav-tab-icon { font-size: 15px; }
+.nav-tab .nav-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+}
+.nav-tab-icon-laragon { position: relative; }
+.nav-tab-icon-laragon .status-dot {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  width: 6px;
+  height: 6px;
+  margin: 0;
+}
 
 /* ===== LARAGON PANEL IN MAIN ===== */
 .laragon-config-row {
@@ -128,6 +145,9 @@ html, body {
   font-size: 12px;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .laragon-config-row button:hover { border-color: var(--accent); }
 
@@ -250,6 +270,9 @@ html, body {
   padding: 3px 9px;
   font-size: 11px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .card-edit-btn:hover { border-color: var(--accent); color: var(--text); }
 
@@ -309,6 +332,9 @@ input:checked + .slider:before { transform: translateX(18px); }
   font-size: 14px;
   cursor: pointer;
   padding: 2px 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .remove-btn:hover { color: var(--red); }
 
@@ -367,6 +393,9 @@ input:checked + .slider:before { transform: translateX(18px); }
   white-space: nowrap;
   margin-bottom: 8px;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .path-row button:hover { border-color: var(--accent); }
 
@@ -449,6 +478,9 @@ input:checked + .slider:before { transform: translateX(18px); }
   font-size: 12px;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .action-row button:hover { border-color: var(--accent); }
 .action-row button.danger:hover { border-color: var(--red); color: var(--red); }

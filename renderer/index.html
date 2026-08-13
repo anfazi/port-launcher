@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Command Toggle Runner</title>
+<title>Port Launcher</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,24 +13,27 @@
     <div class="sidebar-header">
       <div class="sidebar-header-row">
         <div>
-          <h1>Command Toggle</h1>
+          <h1>Port Launcher</h1>
           <div class="hint">Manage & run project commands</div>
         </div>
-        <button id="btnThemeToggle" class="theme-toggle-btn" title="Toggle dark/light mode">🌙</button>
+        <button id="btnThemeToggle" class="theme-toggle-btn" title="Toggle dark/light mode"></button>
       </div>
     </div>
 
     <div class="nav-tabs">
       <button class="nav-tab active" id="navProject" type="button">
-        <span class="nav-tab-icon">📁</span>
+        <span class="nav-tab-icon" id="navProjectIcon"></span>
         <span>Project</span>
       </button>
       <button class="nav-tab" id="navPortMonitor" type="button">
-        <span class="nav-tab-icon">🔌</span>
+        <span class="nav-tab-icon" id="navPortMonitorIcon"></span>
         <span>Port Monitor</span>
       </button>
       <button class="nav-tab" id="navLaragon" type="button">
-        <span class="nav-tab-icon"><span class="status-dot" id="laragonSummaryDot" style="margin:0;"></span> 🅻</span>
+        <span class="nav-tab-icon nav-tab-icon-laragon">
+          <span id="navLaragonIcon"></span>
+          <span class="status-dot" id="laragonSummaryDot"></span>
+        </span>
         <span>Laragon</span>
       </button>
     </div>
@@ -42,7 +45,7 @@
       <label for="inPath">Folder Path</label>
       <div class="path-row">
         <input id="inPath" placeholder="D:\Gadag\...\scone-new" />
-        <button id="btnBrowse" type="button" title="Browse for folder">📂</button>
+        <button id="btnBrowse" type="button" title="Browse for folder"><span id="btnBrowseIcon"></span></button>
       </div>
       <label for="inCommand">Command</label>
       <input id="inCommand" placeholder="yarn start:dev" />
@@ -75,6 +78,10 @@
       <div class="title">Projects</div>
       <div class="subtitle">All projects you've added</div>
     </div>
+    <div class="action-row">
+      <button id="btnRunAllProjects"><span id="btnRunAllIcon"></span> Run All</button>
+      <button id="btnStopAllProjects" class="danger"><span id="btnStopAllIcon"></span> Stop All</button>
+    </div>
   </div>
   <div class="toolbar">
     <div class="search-box">
@@ -93,7 +100,7 @@
       <div class="subtitle" id="mSubtitle"></div>
     </div>
     <div class="action-row">
-      <button id="btnEditProject">Edit</button>
+      <button id="btnEditProject"><span id="btnEditProjectIcon"></span> Edit</button>
       <button id="btnOpenCmd">Open CMD in Folder</button>
       <button id="btnCheckPort">Check Port</button>
     </div>
@@ -132,7 +139,7 @@
     <label for="editPath">Folder Path</label>
     <div class="path-row">
       <input id="editPath" />
-      <button id="editBrowse" type="button" title="Browse for folder">📂</button>
+      <button id="editBrowse" type="button" title="Browse for folder"><span id="editBrowseIcon"></span></button>
     </div>
 
     <label for="editCommand">Command</label>
@@ -160,7 +167,7 @@
       <div class="subtitle">Monitor services & error logs</div>
     </div>
     <div class="action-row">
-      <button id="btnStartAll" class="primary-btn">▶ Start via Laragon</button>
+      <button id="btnStartAll" class="primary-btn"><span id="btnStartAllIcon"></span> Start via Laragon</button>
     </div>
   </div>
 
@@ -186,7 +193,7 @@
   <div class="laragon-config-row">
     <label for="laragonPathInput">laragon.exe path:</label>
     <input id="laragonPathInput" placeholder="C:\laragon\laragon.exe" />
-    <button id="btnLaragonBrowse" title="Browse for laragon.exe">📂</button>
+    <button id="btnLaragonBrowse" title="Browse for laragon.exe"><span id="btnLaragonBrowseIcon"></span></button>
     <button id="btnLaragonSavePath">Save</button>
   </div>
 
@@ -196,7 +203,7 @@
   <div class="section-title">Error Log (PHP / Apache / Nginx)</div>
   <div class="action-row" style="margin-bottom:10px;">
     <button id="btnFindLogs">Auto-detect Logs</button>
-    <button id="btnToggleAutoRefresh" data-active="true">⏸ Pause Auto-refresh</button>
+    <button id="btnToggleAutoRefresh" data-active="true"><span id="btnToggleAutoRefreshIcon"></span> Pause Auto-refresh</button>
   </div>
   <div class="log-file-list" id="logFileList"></div>
 
@@ -232,6 +239,7 @@
   <div class="port-monitor-list" id="portMonitorList"></div>
 </template>
 
+<script src="scripts/icons.js"></script>
 <script src="scripts/utils.js"></script>
 <script src="scripts/searchController.js"></script>
 <script src="scripts/projectsView.js"></script>

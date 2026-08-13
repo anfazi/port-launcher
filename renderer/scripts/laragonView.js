@@ -27,6 +27,10 @@ async function openLaragonPanel() {
   mainContent.innerHTML = '';
   mainContent.appendChild(tpl);
 
+  setIcon('btnStartAllIcon', 'play');
+  setIcon('btnLaragonBrowseIcon', 'folderOpen');
+  setIcon('btnToggleAutoRefreshIcon', 'pause');
+
   const cfg = await window.api.laragonGetConfig();
   document.getElementById('laragonPathInput').value = cfg.laragonPath || '';
 
@@ -76,7 +80,8 @@ async function openLaragonPanel() {
   const btnToggleAuto = document.getElementById('btnToggleAutoRefresh');
   btnToggleAuto.addEventListener('click', () => {
     laragonAutoRefresh = !laragonAutoRefresh;
-    btnToggleAuto.textContent = laragonAutoRefresh ? '⏸ Pause Auto-refresh' : '▶ Resume Auto-refresh';
+    btnToggleAuto.innerHTML = '<span id="btnToggleAutoRefreshIcon"></span> ' + (laragonAutoRefresh ? 'Pause Auto-refresh' : 'Resume Auto-refresh');
+    setIcon('btnToggleAutoRefreshIcon', laragonAutoRefresh ? 'pause' : 'play');
   });
 
   document.getElementById('btnLaragonCopy').addEventListener('click', () => {

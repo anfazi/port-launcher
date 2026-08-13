@@ -1,7 +1,7 @@
 {
-  "name": "yarn-toggle-electron",
+  "name": "port-launcher",
   "version": "1.0.0",
-  "description": "Toggle switch desktop app untuk start/stop yarn start:dev",
+  "description": "Port Launcher - desktop toggle switch for starting/stopping local dev servers, with a port monitor and Laragon integration.",
   "main": "main.js",
   "scripts": {
     "start": "electron ."
