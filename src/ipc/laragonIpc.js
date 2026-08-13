@@ -1,5 +1,5 @@
-const path = require('path');
-const fs = require('fs');
+const path = require('node:path');
+const fs = require('node:fs');
 const { ipcMain, dialog } = require('electron');
 const laragonConfigStore = require('../lib/laragonConfigStore');
 const laragonStatus = require('../lib/laragonStatus');

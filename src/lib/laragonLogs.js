@@ -4,8 +4,8 @@
 // bin\php\php-8.2.x\logs\php_error_log), so they are auto-scanned instead of
 // hardcoded.
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { LOG_TAIL_MAX_BYTES, LOG_FILE_SCAN_LIMIT, LOG_FILE_SCAN_MAX_DEPTH, LARAGON_LOG_FILE_PATTERN, LARAGON_LOG_SKIP_DIRS } = require('../constants');
 
 function findLogFiles(rootDir) {
@@ -17,6 +17,7 @@ function findLogFiles(rootDir) {
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
     } catch (e) {
+      console.warn(`Failed to read directory ${dir}:`, e.message);
       return;
     }
     for (const entry of entries) {
@@ -70,6 +71,7 @@ function tailFileFromOffset(filePath, fromOffset) {
     const lines = readBytesFrom(filePath, start, size).slice(-INITIAL_TAIL_MAX_LINES);
     return { lines, size };
   } catch (e) {
+    console.warn(`Failed to tail ${filePath}:`, e.message);
     return { lines: [], size: 0 };
   }
 }

@@ -7,8 +7,8 @@
 // validated as a plain integer first. This avoids OS command injection via
 // crafted port/PID values.
 
-const { exec, execFile } = require('child_process');
-const util = require('util');
+const { exec, execFile } = require('node:child_process');
+const util = require('node:util');
 
 const execAsync = util.promisify(exec);
 
@@ -25,6 +25,7 @@ async function listAllPortEntries() {
   try {
     ({ stdout } = await execAsync('netstat -ano'));
   } catch (e) {
+    console.warn('netstat -ano failed:', e.message);
     return [];
   }
   if (!stdout) return [];
@@ -69,6 +70,7 @@ async function listAllListeningPorts() {
   try {
     ({ stdout } = await execAsync('netstat -ano -p TCP', { maxBuffer: 1024 * 1024 * 10 }));
   } catch (e) {
+    console.warn('netstat -ano -p TCP failed:', e.message);
     return [];
   }
   if (!stdout) return [];
@@ -101,6 +103,7 @@ async function listAllListeningPorts() {
     ({ stdout: tasklistOut } = await execAsync('tasklist /FO CSV /NH', { maxBuffer: 1024 * 1024 * 10 }));
   } catch (e) {
     // Process names stay "Unknown" if tasklist fails.
+    console.warn('tasklist failed:', e.message);
   }
   const nameByPid = {};
   tasklistOut.split('\n').forEach((line) => {

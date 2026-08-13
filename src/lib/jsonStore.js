@@ -2,8 +2,8 @@
 // were previously loaded/saved with near-identical fs try/catch boilerplate;
 // this centralizes it so each store only declares its file name and default.
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 
 function readJson(filePath, defaultValue) {
   try {
@@ -12,6 +12,7 @@ function readJson(filePath, defaultValue) {
     }
   } catch (e) {
     // Corrupt or unreadable file: fall back to the default rather than crash.
+    console.warn(`Failed to read ${filePath}:`, e.message);
   }
   return defaultValue;
 }

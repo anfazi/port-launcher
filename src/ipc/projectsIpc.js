@@ -1,8 +1,8 @@
 // IPC surface for managing projects: CRUD, start/stop, logs, folder picking,
 // port auto-detection, and opening a terminal in the project folder.
 
-const fs = require('fs');
-const { spawn } = require('child_process');
+const fs = require('node:fs');
+const { spawn } = require('node:child_process');
 const { ipcMain, dialog } = require('electron');
 
 const projectStore = require('../lib/projectStore');

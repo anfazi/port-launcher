@@ -1,6 +1,6 @@
 // Owns the lifecycle of user-defined project child processes.
 
-const { spawn, exec } = require('child_process');
+const { spawn, exec } = require('node:child_process');
 const logStore = require('./logStore');
 const windowContext = require('./windowContext');
 

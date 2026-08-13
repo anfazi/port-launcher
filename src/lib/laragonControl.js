@@ -2,8 +2,8 @@
 // shell) so a laragon.exe path containing spaces or shell-special characters
 // can never be interpreted as extra shell commands.
 
-const fs = require('fs');
-const { spawn, execFile } = require('child_process');
+const fs = require('node:fs');
+const { spawn, execFile } = require('node:child_process');
 const laragonConfigStore = require('./laragonConfigStore');
 
 const RELOAD_TARGETS = new Set(['nginx', 'apache']);
