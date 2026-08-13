@@ -1,19 +1,12 @@
 // "Port Monitor" view: every TCP port currently LISTENING on the machine.
 
-let portMonitorPanelActive = false;
 let allPorts = [];
 let portMonitorScanned = false;
-
-document.getElementById('portMonitorCard').addEventListener('click', () => openPortMonitorPanel());
 
 async function openPortMonitorPanel() {
   stopAllTimers();
   activeId = null;
-  laragonPanelActive = false;
-  portMonitorPanelActive = true;
-  document.getElementById('laragonCard').classList.remove('active');
-  document.getElementById('portMonitorCard').classList.add('active');
-  renderProjectList();
+  setActiveNav('portMonitor');
 
   const tpl = document.getElementById('portMonitorTemplate').content.cloneNode(true);
   mainContent.innerHTML = '';

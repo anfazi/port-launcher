@@ -1,8 +1,11 @@
-// "Project" view: sidebar list, per-project log panel, add-project form,
-// and the live port indicator dots shown next to each project's port badge.
+// "Project" view: the default landing view. Shows every project as a
+// grouped, searchable card grid (openProjectOverview), and a per-project
+// log detail panel (selectProject) when a card is opened.
 
 let projects = [];
-let activeId = null;
+let activeId = null; // set only while viewing a single project's detail panel
+let projectViewMode = 'overview'; // 'overview' | 'detail'
+let projectSearchTerm = '';
 let logsCache = {};
 
 // Cap the in-memory log cache per project so a long dev session can't grow it
@@ -33,15 +36,60 @@ function scheduleLiveLogRender() {
   });
 }
 
-const projectListEl = document.getElementById('projectList');
 const mainContent = document.getElementById('mainContent');
 
-function renderProjectList() {
-  projectListEl.innerHTML = '';
-  projects.forEach((p) => {
-    const item = document.createElement('div');
-    item.className = 'project-item' + (p.id === activeId ? ' active' : '');
-    item.innerHTML =
+function renderCurrentProjectsView() {
+  if (projectViewMode === 'overview') renderProjectOverview();
+}
+
+// ==== PROJECT OVERVIEW (grouped, searchable card grid) ====
+
+function openProjectOverview() {
+  stopAllTimers();
+  projectViewMode = 'overview';
+  activeId = null;
+  setActiveNav('projects');
+
+  const tpl = document.getElementById('projectsOverviewTemplate').content.cloneNode(true);
+  mainContent.innerHTML = '';
+  mainContent.appendChild(tpl);
+
+  const searchInput = document.getElementById('projectSearchInput');
+  searchInput.value = projectSearchTerm;
+  searchInput.addEventListener('input', () => {
+    projectSearchTerm = searchInput.value;
+    renderProjectOverview();
+  });
+
+  renderProjectOverview();
+}
+
+function matchesProjectSearch(project, term) {
+  if (!term) return true;
+  const haystack = [project.name, project.path, project.command, project.group || '']
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes(term.toLowerCase());
+}
+
+function groupProjects(list) {
+  const groups = new Map();
+  list.forEach((p) => {
+    const key = p.group || 'Ungrouped';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(p);
+  });
+  const names = [...groups.keys()].sort((a, b) => {
+    if (a === 'Ungrouped') return 1;
+    if (b === 'Ungrouped') return -1;
+    return a.localeCompare(b);
+  });
+  return names.map((name) => ({ name, items: groups.get(name) }));
+}
+
+function renderProjectCardHtml(p) {
+  return (
+    '<div class="project-item project-card" data-open-id="' + p.id + '">' +
       '<div class="row1">' +
         '<span class="name" title="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + '</span>' +
         '<button class="remove-btn" data-id="' + p.id + '" title="Remove project">x</button>' +
@@ -55,42 +103,85 @@ function renderProjectList() {
           '<span class="status-dot ' + (p.running ? 'running' : '') + '"></span>' +
           '<span class="status-text">' + (p.running ? 'Running' : 'Stopped') + '</span>' +
         '</div>' +
-        '<label class="switch" onclick="event.stopPropagation()">' +
-          '<input type="checkbox" ' + (p.running ? 'checked' : '') + ' data-toggle-id="' + p.id + '">' +
-          '<span class="slider"></span>' +
-        '</label>' +
-      '</div>';
-    item.addEventListener('click', () => selectProject(p.id));
-    projectListEl.appendChild(item);
-  });
+        '<div class="row2-actions">' +
+          '<button class="card-edit-btn" data-edit-id="' + p.id + '" title="Edit project">Edit</button>' +
+          '<label class="switch" onclick="event.stopPropagation()">' +
+            '<input type="checkbox" ' + (p.running ? 'checked' : '') + ' data-toggle-id="' + p.id + '">' +
+            '<span class="slider"></span>' +
+          '</label>' +
+        '</div>' +
+      '</div>' +
+    '</div>'
+  );
+}
 
-  projectListEl.querySelectorAll('[data-toggle-id]').forEach((el) => {
-    el.addEventListener('change', (e) => {
-      const id = e.target.getAttribute('data-toggle-id');
-      window.api.toggle(id, e.target.checked);
+function wireProjectCardEvents(container) {
+  container.querySelectorAll('[data-open-id]').forEach((card) => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('.remove-btn, .card-edit-btn, .switch')) return;
+      selectProject(card.getAttribute('data-open-id'));
     });
   });
 
-  projectListEl.querySelectorAll('.remove-btn').forEach((el) => {
+  container.querySelectorAll('[data-toggle-id]').forEach((el) => {
+    el.addEventListener('change', (e) => {
+      window.api.toggle(e.target.getAttribute('data-toggle-id'), e.target.checked);
+    });
+  });
+
+  container.querySelectorAll('.remove-btn').forEach((el) => {
     el.addEventListener('click', async (e) => {
       e.stopPropagation();
       const id = el.getAttribute('data-id');
       const ok = await showConfirm('Delete this project? Any running process will be stopped.');
       if (ok) {
         await window.api.removeProject(id);
-        if (activeId === id) {
-          activeId = null;
-          mainContent.innerHTML = '<div class="empty-state"><div>Select or add a project on the left</div></div>';
-        }
         await refreshProjects();
       }
     });
   });
 
+  container.querySelectorAll('.card-edit-btn').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openEditModal(el.getAttribute('data-edit-id'));
+    });
+  });
+}
+
+function renderProjectOverview() {
+  const listEl = document.getElementById('projectOverviewList');
+  if (!listEl) return;
+
+  const filtered = projects.filter((p) => matchesProjectSearch(p, projectSearchTerm));
+
+  const countEl = document.getElementById('projectOverviewCount');
+  if (countEl) countEl.textContent = filtered.length + ' project' + (filtered.length === 1 ? '' : 's');
+
+  if (projects.length === 0) {
+    listEl.innerHTML = '<div class="empty-state"><div>No projects yet. Add one from the sidebar.</div></div>';
+    return;
+  }
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div class="empty-state"><div>No projects match your search.</div></div>';
+    return;
+  }
+
+  listEl.innerHTML = groupProjects(filtered)
+    .map(
+      (group) =>
+        '<div class="group-section">' +
+          '<div class="section-title">' + escapeHtml(group.name) + '</div>' +
+          '<div class="project-grid">' + group.items.map(renderProjectCardHtml).join('') + '</div>' +
+        '</div>'
+    )
+    .join('');
+
+  wireProjectCardEvents(listEl);
   applyPortIndicators();
 }
 
-// ==== LIVE PORT INDICATOR (per project, in the sidebar) ====
+// ==== LIVE PORT INDICATOR (per project, shown on the port badge) ====
 let portStatusCache = {};
 
 async function pollProjectPorts() {
@@ -100,7 +191,7 @@ async function pollProjectPorts() {
       const results = await window.api.checkPort(port);
       portStatusCache[port] = results.length > 0;
     } catch (e) {
-      // Ignore, keep previous cached value.
+      console.warn('Failed to poll port ' + port + ':', e);
     }
   }
   applyPortIndicators();
@@ -117,15 +208,13 @@ function applyPortIndicators() {
   });
 }
 
+// ==== PROJECT DETAIL (log panel for a single project) ====
+
 async function selectProject(id) {
   stopAllTimers();
-  laragonPanelActive = false;
-  portMonitorPanelActive = false;
-  document.getElementById('laragonCard').classList.remove('active');
-  document.getElementById('portMonitorCard').classList.remove('active');
-
+  projectViewMode = 'detail';
   activeId = id;
-  renderProjectList();
+  setActiveNav('projects');
 
   const tpl = document.getElementById('mainTemplate').content.cloneNode(true);
   mainContent.innerHTML = '';
@@ -144,6 +233,9 @@ async function selectProject(id) {
   const searchCount = document.getElementById('searchCount');
   projectSearch.reset();
   projectSearch.render(logsBox, '');
+
+  document.getElementById('btnBackToProjects').addEventListener('click', () => openProjectOverview());
+  document.getElementById('btnEditProject').addEventListener('click', () => openEditModal(activeId));
 
   document.getElementById('btnCopy').addEventListener('click', () => {
     navigator.clipboard.writeText(logsCache[activeId].join('\n'));
@@ -244,23 +336,20 @@ async function checkPortStatus(port) {
 
 async function refreshProjects() {
   projects = await window.api.listProjects();
-  renderProjectList();
+  renderCurrentProjectsView();
+  await refreshGroupSuggestions();
 }
 
-document.getElementById('btnBrowse').addEventListener('click', async () => {
-  const folder = await window.api.pickFolder();
-  if (!folder) return;
-  document.getElementById('inPath').value = folder;
-  await runPortDetection(folder);
-});
+async function refreshGroupSuggestions() {
+  const groups = await window.api.listGroups();
+  const datalist = document.getElementById('groupSuggestions');
+  if (!datalist) return;
+  datalist.innerHTML = groups.map((g) => '<option value="' + escapeHtml(g) + '"></option>').join('');
+}
 
-document.getElementById('inPath').addEventListener('blur', async (e) => {
-  const folder = e.target.value.trim();
-  if (folder) await runPortDetection(folder);
-});
+// ==== FOLDER PATH -> PORT / SCRIPT SUGGESTIONS (shared by add-form and edit modal) ====
 
-async function runPortDetection(folder) {
-  const suggestBox = document.getElementById('portSuggest');
+async function renderPortSuggestions(folder, suggestBox, portInput) {
   suggestBox.innerHTML = '<span class="hint">Detecting port...</span>';
   const candidates = await window.api.detectPort(folder);
   if (!candidates || candidates.length === 0) {
@@ -277,28 +366,88 @@ async function runPortDetection(folder) {
     chip.className = 'chip';
     chip.textContent = c.port + ' (' + c.source + ')';
     chip.addEventListener('click', () => {
-      document.getElementById('inPort').value = c.port;
+      portInput.value = c.port;
     });
     suggestBox.appendChild(chip);
   });
 }
+
+async function renderScriptSuggestions(folder, suggestBox, commandInput) {
+  const scripts = await window.api.detectScripts(folder);
+  if (!scripts || scripts.length === 0) {
+    suggestBox.innerHTML = '';
+    return;
+  }
+  suggestBox.innerHTML = '';
+  const label = document.createElement('span');
+  label.className = 'hint';
+  label.textContent = 'package.json scripts:';
+  suggestBox.appendChild(label);
+  scripts.forEach((s) => {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = s.name;
+    chip.title = s.command;
+    chip.addEventListener('click', () => {
+      commandInput.value = s.command;
+    });
+    suggestBox.appendChild(chip);
+  });
+}
+
+async function runFolderDetection(folder, portSuggestBox, portInput, scriptSuggestBox, commandInput) {
+  await Promise.all([
+    renderPortSuggestions(folder, portSuggestBox, portInput),
+    renderScriptSuggestions(folder, scriptSuggestBox, commandInput),
+  ]);
+}
+
+// ==== ADD PROJECT FORM ====
+
+document.getElementById('btnBrowse').addEventListener('click', async () => {
+  const folder = await window.api.pickFolder();
+  if (!folder) return;
+  document.getElementById('inPath').value = folder;
+  await runFolderDetection(
+    folder,
+    document.getElementById('portSuggest'),
+    document.getElementById('inPort'),
+    document.getElementById('scriptSuggest'),
+    document.getElementById('inCommand')
+  );
+});
+
+document.getElementById('inPath').addEventListener('blur', async (e) => {
+  const folder = e.target.value.trim();
+  if (!folder) return;
+  await runFolderDetection(
+    folder,
+    document.getElementById('portSuggest'),
+    document.getElementById('inPort'),
+    document.getElementById('scriptSuggest'),
+    document.getElementById('inCommand')
+  );
+});
 
 document.getElementById('btnAdd').addEventListener('click', async () => {
   const name = document.getElementById('inName').value.trim();
   const folderPath = document.getElementById('inPath').value.trim();
   const commandLine = document.getElementById('inCommand').value.trim();
   const port = document.getElementById('inPort').value.trim();
+  const group = document.getElementById('inGroup').value.trim();
 
   if (!folderPath || !commandLine) {
     await showAlert('Folder Path and Command are required.');
     return;
   }
 
-  await window.api.addProject({ name: name || folderPath, folderPath, commandLine, port });
+  await window.api.addProject({ name: name || folderPath, folderPath, commandLine, port, group });
   document.getElementById('inName').value = '';
   document.getElementById('inPath').value = '';
   document.getElementById('inCommand').value = '';
   document.getElementById('inPort').value = '';
+  document.getElementById('inGroup').value = '';
   document.getElementById('portSuggest').innerHTML = '';
+  document.getElementById('scriptSuggest').innerHTML = '';
   await refreshProjects();
 });

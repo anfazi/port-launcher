@@ -20,39 +20,43 @@
       </div>
     </div>
 
-    <div class="laragon-card" id="laragonCard">
-      <div class="laragon-card-title">
-        <span class="status-dot" id="laragonSummaryDot"></span>
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="navProject" type="button">
+        <span class="nav-tab-icon">📁</span>
+        <span>Project</span>
+      </button>
+      <button class="nav-tab" id="navPortMonitor" type="button">
+        <span class="nav-tab-icon">🔌</span>
+        <span>Port Monitor</span>
+      </button>
+      <button class="nav-tab" id="navLaragon" type="button">
+        <span class="nav-tab-icon"><span class="status-dot" id="laragonSummaryDot" style="margin:0;"></span> 🅻</span>
         <span>Laragon</span>
-      </div>
-      <div class="laragon-card-hint">Click to manage services & logs</div>
+      </button>
     </div>
-
-    <div class="laragon-card" id="portMonitorCard">
-      <div class="laragon-card-title">
-        <span>🔌 Port Monitor</span>
-      </div>
-      <div class="laragon-card-hint">See every port currently in use</div>
-    </div>
-
-    <div class="project-list" id="projectList"></div>
 
     <div class="add-form">
-      <label>Project Name</label>
+      <div class="section-title">Add Project</div>
+      <label for="inName">Project Name</label>
       <input id="inName" placeholder="e.g. Scone Backend" />
-      <label>Folder Path</label>
+      <label for="inPath">Folder Path</label>
       <div class="path-row">
         <input id="inPath" placeholder="D:\Gadag\...\scone-new" />
-        <button id="btnBrowse" type="button">Browse</button>
+        <button id="btnBrowse" type="button" title="Browse for folder">📂</button>
       </div>
-      <label>Command</label>
+      <label for="inCommand">Command</label>
       <input id="inCommand" placeholder="yarn start:dev" />
-      <label>Port (optional)</label>
+      <div class="port-suggest" id="scriptSuggest"></div>
+      <label for="inPort">Port (optional)</label>
       <input id="inPort" placeholder="e.g. 3000" />
       <div class="port-suggest" id="portSuggest"></div>
+      <label for="inGroup">Group (optional)</label>
+      <input id="inGroup" placeholder="e.g. Client A" list="groupSuggestions" />
       <button id="btnAdd">+ Add Project</button>
     </div>
   </div>
+
+  <datalist id="groupSuggestions"></datalist>
 
   <!-- MAIN -->
   <div class="main">
@@ -65,13 +69,31 @@
 
 </div>
 
+<template id="projectsOverviewTemplate">
+  <div class="main-header">
+    <div>
+      <div class="title">Projects</div>
+      <div class="subtitle">All projects you've added</div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="search-box">
+      <input id="projectSearchInput" placeholder="Search by name, path, command, or group..." />
+    </div>
+    <span class="search-count" id="projectOverviewCount"></span>
+  </div>
+  <div class="port-monitor-list" id="projectOverviewList"></div>
+</template>
+
 <template id="mainTemplate">
   <div class="main-header">
     <div>
+      <button id="btnBackToProjects" title="Back to all projects">← Projects</button>
       <div class="title" id="mTitle"></div>
       <div class="subtitle" id="mSubtitle"></div>
     </div>
     <div class="action-row">
+      <button id="btnEditProject">Edit</button>
       <button id="btnOpenCmd">Open CMD in Folder</button>
       <button id="btnCheckPort">Check Port</button>
     </div>
@@ -97,6 +119,37 @@
   <div class="modal-box">
     <div class="modal-msg" id="modalMsg"></div>
     <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="editOverlay">
+  <div class="modal-box edit-box">
+    <div class="section-title">Edit Project</div>
+
+    <label for="editName">Project Name</label>
+    <input id="editName" />
+
+    <label for="editPath">Folder Path</label>
+    <div class="path-row">
+      <input id="editPath" />
+      <button id="editBrowse" type="button" title="Browse for folder">📂</button>
+    </div>
+
+    <label for="editCommand">Command</label>
+    <input id="editCommand" />
+    <div class="port-suggest" id="editScriptSuggest"></div>
+
+    <label for="editPort">Port (optional)</label>
+    <input id="editPort" />
+    <div class="port-suggest" id="editPortSuggest"></div>
+
+    <label for="editGroup">Group (optional)</label>
+    <input id="editGroup" placeholder="e.g. Client A" list="groupSuggestions" />
+
+    <div class="modal-actions" style="margin-top: 16px;">
+      <button class="btn-cancel" id="editCancel">Cancel</button>
+      <button class="btn-ok" id="editSave">Save</button>
+    </div>
   </div>
 </div>
 
@@ -131,9 +184,9 @@
   </div>
 
   <div class="laragon-config-row">
-    <span>laragon.exe path:</span>
+    <label for="laragonPathInput">laragon.exe path:</label>
     <input id="laragonPathInput" placeholder="C:\laragon\laragon.exe" />
-    <button id="btnLaragonBrowse">Browse</button>
+    <button id="btnLaragonBrowse" title="Browse for laragon.exe">📂</button>
     <button id="btnLaragonSavePath">Save</button>
   </div>
 
@@ -182,8 +235,10 @@
 <script src="scripts/utils.js"></script>
 <script src="scripts/searchController.js"></script>
 <script src="scripts/projectsView.js"></script>
+<script src="scripts/editProjectModal.js"></script>
 <script src="scripts/laragonView.js"></script>
 <script src="scripts/portMonitorView.js"></script>
+<script src="scripts/nav.js"></script>
 <script src="scripts/app.js"></script>
 </body>
 </html>

@@ -1,7 +1,6 @@
 // "Laragon" view: service status grid, start/reload actions, and the
 // auto-detected error/access log viewer.
 
-let laragonPanelActive = false;
 let laragonStatusTimer = null;
 let laragonLogTimer = null;
 let laragonAutoRefresh = true;
@@ -19,16 +18,10 @@ function stopAllTimers() {
   if (laragonLogTimer) { clearInterval(laragonLogTimer); laragonLogTimer = null; }
 }
 
-document.getElementById('laragonCard').addEventListener('click', () => openLaragonPanel());
-
 async function openLaragonPanel() {
   stopAllTimers();
   activeId = null;
-  laragonPanelActive = true;
-  portMonitorPanelActive = false;
-  document.getElementById('laragonCard').classList.add('active');
-  document.getElementById('portMonitorCard').classList.remove('active');
-  renderProjectList();
+  setActiveNav('laragon');
 
   const tpl = document.getElementById('laragonTemplate').content.cloneNode(true);
   mainContent.innerHTML = '';

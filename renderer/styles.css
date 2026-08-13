@@ -31,7 +31,7 @@ html, body {
 }
 .app {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 340px 1fr;
   height: 100%;
 }
 
@@ -70,36 +70,35 @@ html, body {
   font-size: 11px;
   color: var(--muted);
 }
-.project-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: 8px;
-}
-
-/* ===== LARAGON CARD (fixed above the project list) ===== */
-.laragon-card {
-  margin: 8px;
-  padding: 12px;
-  background: var(--card2);
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  cursor: pointer;
+/* ===== TOP-LEVEL NAV (Project / Port Monitor / Laragon) ===== */
+.nav-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 10px 6px;
   flex-shrink: 0;
 }
-.laragon-card:hover { border-color: #3b82f6; }
-.laragon-card.active { border-color: var(--accent); }
-.laragon-card-title {
-  font-weight: 700;
-  font-size: 13.5px;
-  display: flex;
-  align-items: center;
-  margin-bottom: 3px;
-}
-.laragon-card-hint {
-  font-size: 10.5px;
+.nav-tab {
+  flex: 1;
+  background: var(--card2);
+  border: 1px solid var(--border);
   color: var(--muted);
-  margin-left: 16px;
+  border-radius: 8px;
+  padding: 9px 6px;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
 }
+.nav-tab:hover { border-color: var(--accent); }
+.nav-tab.active {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--card);
+}
+.nav-tab .nav-tab-icon { font-size: 15px; }
 
 /* ===== LARAGON PANEL IN MAIN ===== */
 .laragon-config-row {
@@ -200,7 +199,8 @@ html, body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 150px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .project-item .path {
   font-size: 10.5px;
@@ -237,6 +237,31 @@ html, body {
   align-items: center;
   justify-content: space-between;
 }
+.project-item .row2-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-edit-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.card-edit-btn:hover { border-color: var(--accent); color: var(--text); }
+
+/* ===== PROJECT OVERVIEW (grouped grid + search) ===== */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.group-section:last-child .project-grid { margin-bottom: 0; }
+.project-item.project-card { cursor: pointer; margin-bottom: 0; }
 .status-dot {
   display: inline-block;
   width: 8px;
@@ -290,6 +315,8 @@ input:checked + .slider:before { transform: translateX(18px); }
 .add-form {
   border-top: 1px solid var(--border);
   padding: 12px;
+  flex: 1;
+  overflow-y: auto;
 }
 .add-form input {
   width: 100%;
@@ -327,17 +354,19 @@ input:checked + .slider:before { transform: translateX(18px); }
   display: flex;
   gap: 6px;
 }
-.path-row input { margin-bottom: 0; flex: 1; }
+.path-row input { margin-bottom: 0; flex: 1 1 auto; min-width: 0; }
 .path-row button {
+  width: auto;
   background: var(--card2);
   border: 1px solid var(--border);
   color: var(--text);
   border-radius: 6px;
-  padding: 0 12px;
-  font-size: 11.5px;
+  padding: 0 10px;
+  font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
   margin-bottom: 8px;
+  flex-shrink: 0;
 }
 .path-row button:hover { border-color: var(--accent); }
 
@@ -384,6 +413,18 @@ input:checked + .slider:before { transform: translateX(18px); }
   justify-content: space-between;
   margin-bottom: 12px;
 }
+#btnBackToProjects {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 11.5px;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 4px;
+  display: block;
+}
+#btnBackToProjects:hover { text-decoration: underline; }
+
 .main-header .title {
   font-size: 16px;
   font-weight: 600;
@@ -625,6 +666,31 @@ input:checked + .slider:before { transform: translateX(18px); }
   width: 340px;
   box-shadow: 0 10px 40px rgba(0,0,0,0.5);
 }
+.modal-box.edit-box {
+  width: 420px;
+}
+.modal-box.edit-box label {
+  font-size: 10.5px;
+  color: var(--muted);
+  display: block;
+  margin: 10px 0 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.modal-box.edit-box label:first-of-type { margin-top: 0; }
+.modal-box.edit-box input {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  outline: none;
+  box-sizing: border-box;
+}
+.modal-box.edit-box input:focus { border-color: var(--accent); }
+.modal-box.edit-box .path-row input { margin-bottom: 0; }
 .modal-box .modal-msg {
   font-size: 13.5px;
   color: var(--text);

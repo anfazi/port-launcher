@@ -3,11 +3,23 @@
 
 const PORT_INDICATOR_POLL_MS = 5000;
 
+// Only one of these search boxes exists in the DOM at a time - whichever
+// view is currently showing in #mainContent - so the first match is always
+// the right one to focus.
+const SEARCH_INPUT_IDS = ['searchInput', 'projectSearchInput', 'laragonSearchInput', 'portMonitorSearch'];
+
+function findVisibleSearchInput() {
+  for (const id of SEARCH_INPUT_IDS) {
+    const el = document.getElementById(id);
+    if (el) return el;
+  }
+  return null;
+}
+
 window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
     e.preventDefault();
-    const targetId = laragonPanelActive ? 'laragonSearchInput' : 'searchInput';
-    const el = document.getElementById(targetId);
+    const el = findVisibleSearchInput();
     if (el) el.focus();
   }
   if (e.key === 'Enter' && document.activeElement) {
@@ -60,8 +72,11 @@ window.api.onLogClear(({ id }) => {
 window.api.onStatus(({ id, running }) => {
   const proj = projects.find((p) => p.id === id);
   if (proj) proj.running = running;
-  renderProjectList();
+  renderCurrentProjectsView();
 });
 
-refreshProjects().then(pollProjectPorts);
+refreshProjects().then(() => {
+  openProjectOverview();
+  pollProjectPorts();
+});
 setInterval(pollProjectPorts, PORT_INDICATOR_POLL_MS);

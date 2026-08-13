@@ -86,6 +86,13 @@ function register() {
     if (!folderPath || !fs.existsSync(folderPath)) return [];
     return scriptDetector.detectPorts(folderPath);
   });
+
+  ipcMain.handle('detect-scripts', (event, folderPath) => {
+    if (!folderPath || !fs.existsSync(folderPath)) return [];
+    return scriptDetector.detectPackageScripts(folderPath);
+  });
+
+  ipcMain.handle('projects:list-groups', () => projectStore.listGroups());
 }
 
 module.exports = { register };
