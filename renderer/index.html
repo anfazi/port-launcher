@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Port Launcher</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-header-row">
+        <div>
+          <h1>Port Launcher</h1>
+          <div class="hint">Manage & run project commands</div>
+        </div>
+        <button id="btnThemeToggle" class="theme-toggle-btn" title="Toggle dark/light mode"></button>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="navProject" type="button">
+        <span class="nav-tab-icon" id="navProjectIcon"></span>
+        <span>Project</span>
+      </button>
+      <button class="nav-tab" id="navPortMonitor" type="button">
+        <span class="nav-tab-icon" id="navPortMonitorIcon"></span>
+        <span>Port Monitor</span>
+      </button>
+      <button class="nav-tab" id="navLaragon" type="button">
+        <span class="nav-tab-icon nav-tab-icon-laragon">
+          <span id="navLaragonIcon"></span>
+          <span class="status-dot" id="laragonSummaryDot"></span>
+        </span>
+        <span>Laragon</span>
+      </button>
+    </div>
+
+    <div class="add-form">
+      <div class="section-title">Add Project</div>
+      <label for="inName">Project Name</label>
+      <input id="inName" placeholder="e.g. Oda Backend" />
+      <label for="inPath">Folder Path</label>
+      <div class="path-row">
+        <input id="inPath" placeholder="D:\Workspace\...\oda-new" />
+        <button id="btnBrowse" type="button" title="Browse for folder"><span id="btnBrowseIcon"></span></button>
+      </div>
+      <label for="inCommand">Command</label>
+      <input id="inCommand" placeholder="yarn start:dev" />
+      <div class="port-suggest" id="scriptSuggest"></div>
+      <label for="inPort">Port (optional)</label>
+      <input id="inPort" placeholder="e.g. 3000" />
+      <div class="port-suggest" id="portSuggest"></div>
+      <label for="inGroup">Group (optional)</label>
+      <input id="inGroup" placeholder="e.g. Client A" list="groupSuggestions" />
+      <button id="btnAdd">+ Add Project</button>
+    </div>
+  </div>
+
+  <datalist id="groupSuggestions"></datalist>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div id="mainContent">
+      <div class="empty-state">
+        <div>Select or add a project on the left</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<template id="projectsOverviewTemplate">
+  <div class="main-header">
+    <div>
+      <div class="title">Projects</div>
+      <div class="subtitle">All projects you've added</div>
+    </div>
+    <div class="action-row">
+      <button id="btnRunAllProjects"><span id="btnRunAllIcon"></span> Run All</button>
+      <button id="btnStopAllProjects" class="danger"><span id="btnStopAllIcon"></span> Stop All</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="search-box">
+      <input id="projectSearchInput" placeholder="Search by name, path, command, or group..." aria-label="Search projects" />
+    </div>
+    <span class="search-count" id="projectOverviewCount"></span>
+  </div>
+  <div class="port-monitor-list" id="projectOverviewList"></div>
+</template>
+
+<template id="mainTemplate">
+  <div class="main-header">
+    <div>
+      <button id="btnBackToProjects" title="Back to all projects">← Projects</button>
+      <div class="title" id="mTitle"></div>
+      <div class="subtitle" id="mSubtitle"></div>
+    </div>
+    <div class="action-row">
+      <button id="btnEditProject"><span id="btnEditProjectIcon"></span> Edit</button>
+      <button id="btnOpenCmd">Open CMD in Folder</button>
+      <button id="btnCheckPort">Check Port</button>
+    </div>
+  </div>
+  <div class="port-status" id="portStatus"></div>
+  <div class="toolbar">
+    <div class="search-box">
+      <input id="searchInput" placeholder="Search logs... (Ctrl+F)" aria-label="Search logs" />
+    </div>
+    <span class="search-count" id="searchCount"></span>
+    <button id="btnPrev">Prev</button>
+    <button id="btnNext">Next</button>
+    <button id="btnCopy">Copy All</button>
+    <button id="btnClear">Clear</button>
+    <label class="autoclear-toggle" title="Clear logs automatically on each hot-reload to keep the app fast">
+      <input type="checkbox" id="chkAutoClear" /> Auto-clear on reload
+    </label>
+  </div>
+  <div class="logs" id="logsBox" tabindex="0"></div>
+</template>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-msg" id="modalMsg"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="editOverlay">
+  <div class="modal-box edit-box">
+    <div class="section-title">Edit Project</div>
+
+    <label for="editName">Project Name</label>
+    <input id="editName" />
+
+    <label for="editPath">Folder Path</label>
+    <div class="path-row">
+      <input id="editPath" />
+      <button id="editBrowse" type="button" title="Browse for folder"><span id="editBrowseIcon"></span></button>
+    </div>
+
+    <label for="editCommand">Command</label>
+    <input id="editCommand" />
+    <div class="port-suggest" id="editScriptSuggest"></div>
+
+    <label for="editPort">Port (optional)</label>
+    <input id="editPort" />
+    <div class="port-suggest" id="editPortSuggest"></div>
+
+    <label for="editGroup">Group (optional)</label>
+    <input id="editGroup" placeholder="e.g. Client A" list="groupSuggestions" />
+
+    <div class="modal-actions" style="margin-top: 16px;">
+      <button class="btn-cancel" id="editCancel">Cancel</button>
+      <button class="btn-ok" id="editSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<template id="laragonTemplate">
+  <div class="main-header">
+    <div>
+      <div class="title">Laragon Control</div>
+      <div class="subtitle">Monitor services & error logs</div>
+    </div>
+    <div class="action-row">
+      <button id="btnStartAll" class="primary-btn"><span id="btnStartAllIcon"></span> Start via Laragon</button>
+    </div>
+  </div>
+
+  <div class="setup-note" id="setupNote">
+    <strong>One-time setup:</strong> for "Start via Laragon" to start
+    services with no extra clicks, enable auto-start in Laragon itself
+    once: open Laragon → Menu → Preferences → "Auto Start" → check the
+    services you want (Apache/Nginx, MySQL, etc).
+    <br><br>
+    <strong>To stop services:</strong> Laragon does not expose a
+    reliable way to force-stop services from outside itself - killing
+    the processes directly can leave Laragon's own state out of sync.
+    Open Laragon and click "Stop All" inside its own window as usual.
+    <button id="btnDismissNote">Got it</button>
+  </div>
+
+  <div class="action-row" style="margin-bottom:14px;">
+    <button id="btnReloadNginx">Reload Nginx</button>
+    <button id="btnReloadApache">Reload Apache</button>
+    <button id="btnRefreshStatus">Refresh Status</button>
+  </div>
+
+  <div class="laragon-config-row">
+    <label for="laragonPathInput">laragon.exe path:</label>
+    <input id="laragonPathInput" placeholder="C:\laragon\laragon.exe" />
+    <button id="btnLaragonBrowse" title="Browse for laragon.exe"><span id="btnLaragonBrowseIcon"></span></button>
+    <button id="btnLaragonSavePath">Save</button>
+  </div>
+
+  <div class="section-title">Service Status</div>
+  <div class="status-grid" id="laragonStatusGrid"></div>
+
+  <div class="section-title">Error Log (PHP / Apache / Nginx)</div>
+  <div class="action-row" style="margin-bottom:10px;">
+    <button id="btnFindLogs">Auto-detect Logs</button>
+    <button id="btnToggleAutoRefresh" data-active="true"><span id="btnToggleAutoRefreshIcon"></span> Pause Auto-refresh</button>
+  </div>
+  <div class="log-file-list" id="logFileList"></div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <input id="laragonSearchInput" placeholder="Search logs... (Ctrl+F)" aria-label="Search Laragon logs" />
+    </div>
+    <span class="search-count" id="laragonSearchCount"></span>
+    <button id="btnLaragonPrev">Prev</button>
+    <button id="btnLaragonNext">Next</button>
+    <button id="btnLaragonCopy">Copy All</button>
+    <button id="btnLaragonClear">Clear</button>
+  </div>
+  <div class="logs" id="laragonLogsBox" tabindex="0"></div>
+</template>
+
+<template id="portMonitorTemplate">
+  <div class="main-header">
+    <div>
+      <div class="title">Port Monitor</div>
+      <div class="subtitle">All TCP ports currently LISTENING on this machine</div>
+    </div>
+    <div class="action-row">
+      <button id="btnRefreshPorts">Refresh</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="search-box">
+      <input id="portMonitorSearch" placeholder="Filter by port, PID, or process name..." aria-label="Filter ports" />
+    </div>
+    <span class="search-count" id="portMonitorCount"></span>
+  </div>
+  <div class="port-monitor-list" id="portMonitorList"></div>
+</template>
+
+<script src="scripts/icons.js"></script>
+<script src="scripts/utils.js"></script>
+<script src="scripts/searchController.js"></script>
+<script src="scripts/projectsView.js"></script>
+<script src="scripts/editProjectModal.js"></script>
+<script src="scripts/laragonView.js"></script>
+<script src="scripts/portMonitorView.js"></script>
+<script src="scripts/nav.js"></script>
+<script src="scripts/app.js"></script>
+</body>
+</html>

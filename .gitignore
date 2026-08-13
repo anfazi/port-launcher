@@ -31,8 +31,8 @@ npm-debug.log*
 # This app does NOT store your project list, Laragon path, or any local
 # machine-specific settings inside this repo folder. All of that lives
 # outside the project, in Electron's userData directory:
-#   %APPDATA%\yarn-toggle-electron\projects.json
-#   %APPDATA%\yarn-toggle-electron\laragon.json
+#   %APPDATA%\port-launcher\projects.json
+#   %APPDATA%\port-launcher\laragon.json
 # So there is nothing sensitive to gitignore here - a fresh clone/pull
 # on any machine starts with an empty project list and default Laragon
 # path (C:\laragon\laragon.exe), which the user fills in themselves via

@@ -12,9 +12,12 @@ contextBridge.exposeInMainWorld('api', {
   checkPort: (port) => ipcRenderer.invoke('port:check', port),
   killPort: (pid) => ipcRenderer.invoke('port:kill', pid),
   listAllPorts: () => ipcRenderer.invoke('ports:list-all'),
+  openPortInBrowser: (port) => ipcRenderer.invoke('port:open-in-browser', port),
   openCmd: (folderPath) => ipcRenderer.invoke('open-cmd', folderPath),
   pickFolder: () => ipcRenderer.invoke('dialog:pick-folder'),
   detectPort: (folderPath) => ipcRenderer.invoke('detect-port', folderPath),
+  detectScripts: (folderPath) => ipcRenderer.invoke('detect-scripts', folderPath),
+  listGroups: () => ipcRenderer.invoke('projects:list-groups'),
 
   laragonGetConfig: () => ipcRenderer.invoke('laragon:get-config'),
   laragonSaveConfig: (cfg) => ipcRenderer.invoke('laragon:save-config', cfg),
