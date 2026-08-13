@@ -5,7 +5,7 @@ A lightweight Windows desktop app for starting, stopping, and monitoring local d
 ## Features
 
 - **Project management** — add any folder + command (`yarn start:dev`, `npm run start`, ...), toggle it on/off with a switch, and watch live stdout/stderr in a searchable log panel.
-- **Grouped, searchable overview** — every project shown as a card, grouped by an optional **Group** field (with autocomplete from your existing groups), filterable by name/path/command/group. Run/Stop everything at once, or scoped to one group.
+- **Grouped, searchable overview** — every project shown as a card, grouped by an optional **Group** field (with autocomplete from your existing groups), filterable by name/path/command/group. Run/Stop everything at once, or scoped to one group. Click a group's name to collapse/expand it.
 - **Open in browser** — jump straight to `http://localhost:<port>` for any running project with a port set, one click from its card.
 - **Auto-detection** — picking a project folder scans it for a listening port (`.env`, `app.listen(...)`) and for `package.json` `"scripts"`, offering both as one-click suggestions. Manual entry always still works.
 - **Edit Project** — change a project's name, folder, command, port, or group after the fact, from its card or its log panel.
@@ -56,7 +56,8 @@ Every project appears as a card, grouped by its Group field ("Ungrouped" last). 
 From a card you can:
 - Flip the switch (top-right) to start/stop the command.
 - Click the card body to open its log panel.
-- Use the icon row (bottom-right): open the project's port in your browser (only shown while it's running with a port set), edit the project, or delete it (stops the process first, with a confirmation).
+- Command and port are shown as pill badges under the path.
+- Use the icon row (bottom-right): open the project's port in your browser (grayed out with a tooltip until it has a port and is running), edit the project, or delete it (stops the process first, with a confirmation).
 
 ### The log panel
 

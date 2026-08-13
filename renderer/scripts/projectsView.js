@@ -6,6 +6,7 @@ let projects = [];
 let activeId = null; // set only while viewing a single project's detail panel
 let projectViewMode = 'overview'; // 'overview' | 'detail'
 let projectSearchTerm = '';
+const collapsedGroups = new Set();
 let logsCache = {};
 
 // Cap the in-memory log cache per project so a long dev session can't grow it
@@ -101,6 +102,20 @@ function groupProjects(list) {
   return names.map((name) => ({ name, items: groups.get(name) }));
 }
 
+function browserButtonHtml(p) {
+  const canOpen = !!p.port && p.running;
+  const title = !p.port
+    ? 'Set a port (Edit) to enable'
+    : p.running
+      ? 'Open :' + p.port + ' in browser'
+      : 'Start the project to open in browser';
+  return (
+    '<button class="card-icon-btn card-browser-btn" data-open-port="' + (p.port || '') + '" title="' + escapeHtml(title) + '"' +
+      (canOpen ? '' : ' disabled') +
+    '>' + ICONS.globe + '</button>'
+  );
+}
+
 function renderProjectCardHtml(p) {
   return (
     '<div class="project-item project-card" data-open-id="' + p.id + '">' +
@@ -112,8 +127,13 @@ function renderProjectCardHtml(p) {
         '</label>' +
       '</div>' +
       '<div class="path" title="' + escapeHtml(p.path) + '">' + escapeHtml(p.path) + '</div>' +
-      '<div class="cmd">' + escapeHtml(p.command) + ' ' + escapeHtml(p.args.join(' ')) +
-        (p.port ? ' <span class="port-badge">:' + p.port + '<span class="port-live-dot" data-port-live="' + p.port + '"></span></span>' : '') +
+      '<div class="detail-badges">' +
+        '<span class="badge-pill badge-script" title="' + escapeHtml(p.command + ' ' + p.args.join(' ')) + '">' +
+          escapeHtml(p.command) + ' ' + escapeHtml(p.args.join(' ')) +
+        '</span>' +
+        (p.port
+          ? '<span class="badge-pill badge-port">:' + p.port + '<span class="port-live-dot" data-port-live="' + p.port + '"></span></span>'
+          : '') +
       '</div>' +
       '<div class="row2">' +
         '<div>' +
@@ -121,7 +141,7 @@ function renderProjectCardHtml(p) {
           '<span class="status-text">' + (p.running ? 'Running' : 'Stopped') + '</span>' +
         '</div>' +
         '<div class="row2-actions">' +
-          (p.port && p.running ? '<button class="card-icon-btn card-browser-btn" data-open-port="' + p.port + '" title="Open :' + p.port + ' in browser">' + ICONS.globe + '</button>' : '') +
+          browserButtonHtml(p) +
           '<button class="card-icon-btn card-edit-btn" data-edit-id="' + p.id + '" title="Edit project">' + ICONS.pencil + '</button>' +
           '<button class="card-icon-btn remove-btn" data-id="' + p.id + '" title="Remove project">' + ICONS.trash + '</button>' +
         '</div>' +
@@ -170,6 +190,18 @@ function wireProjectCardEvents(container) {
     });
   });
 
+  container.querySelectorAll('.group-title-toggle').forEach((el) => {
+    el.addEventListener('click', () => {
+      const groupName = el.getAttribute('data-group-toggle');
+      if (collapsedGroups.has(groupName)) {
+        collapsedGroups.delete(groupName);
+      } else {
+        collapsedGroups.add(groupName);
+      }
+      renderProjectOverview();
+    });
+  });
+
   container.querySelectorAll('.group-run-btn').forEach((el) => {
     el.addEventListener('click', () => {
       const groupName = el.getAttribute('data-group');
@@ -213,11 +245,15 @@ function renderProjectOverview() {
   }
 
   listEl.innerHTML = groupProjects(filtered)
-    .map(
-      (group) =>
-        '<div class="group-section">' +
+    .map((group) => {
+      const collapsed = collapsedGroups.has(group.name);
+      return (
+        '<div class="group-section' + (collapsed ? ' collapsed' : '') + '">' +
           '<div class="group-header">' +
-            '<div class="section-title">' + escapeHtml(group.name) + '</div>' +
+            '<div class="section-title group-title-toggle" data-group-toggle="' + escapeHtml(group.name) + '">' +
+              '<span class="group-chevron">' + ICONS.chevron + '</span>' +
+              escapeHtml(group.name) + ' <span class="group-count">(' + group.items.length + ')</span>' +
+            '</div>' +
             '<div class="group-actions">' +
               '<button class="group-run-btn" data-group="' + escapeHtml(group.name) + '" title="Run all in ' + escapeHtml(group.name) + '">' + ICONS.play + '</button>' +
               '<button class="group-stop-btn" data-group="' + escapeHtml(group.name) + '" title="Stop all in ' + escapeHtml(group.name) + '">' + ICONS.stop + '</button>' +
@@ -225,7 +261,8 @@ function renderProjectOverview() {
           '</div>' +
           '<div class="project-grid">' + group.items.map(renderProjectCardHtml).join('') + '</div>' +
         '</div>'
-    )
+      );
+    })
     .join('');
 
   wireProjectCardEvents(listEl);
