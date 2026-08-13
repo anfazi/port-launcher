@@ -57,6 +57,23 @@ const PORT_DETECT_FILES = [
 const LARAGON_LOG_FILE_PATTERN = /(error[\w.-]*\.log$|error_log$|php_error_log$|access\.log$)/i;
 const LARAGON_LOG_SKIP_DIRS = new Set(['www', 'node_modules', '.git', 'vendor', 'cache']);
 
+// How often to re-check whether a just-started project's server has come up
+// (process-tree/port scan), and how long to wait before giving up and just
+// showing it as running anyway.
+const PORT_STARTUP_POLL_MS = 1500;
+const PORT_STARTUP_TIMEOUT_MS = 30000;
+
+// Dev-server stdout lines that name the port they bound to. Best-effort -
+// covers common tools (Vite, CRA/webpack-dev-server, Express/Nest-style
+// console.log) but isn't exhaustive; the process-tree poll is the fallback
+// for anything that doesn't match.
+const PORT_LOG_PATTERNS = [
+  /local:\s*https?:\/\/[^\s:]+:(\d{2,5})/i,
+  /https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0):(\d{2,5})/i,
+  /listening on\D*(\d{2,5})/i,
+  /server (?:started|running)\D*(\d{2,5})/i,
+];
+
 module.exports = {
   MAX_LOG_LINES,
   LOG_TAIL_MAX_BYTES,
@@ -67,4 +84,7 @@ module.exports = {
   PORT_DETECT_FILES,
   LARAGON_LOG_FILE_PATTERN,
   LARAGON_LOG_SKIP_DIRS,
+  PORT_STARTUP_POLL_MS,
+  PORT_STARTUP_TIMEOUT_MS,
+  PORT_LOG_PATTERNS,
 };

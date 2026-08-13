@@ -31,4 +31,5 @@ contextBridge.exposeInMainWorld('api', {
   onLog: (callback) => ipcRenderer.on('log', (event, payload) => callback(payload)),
   onLogClear: (callback) => ipcRenderer.on('log-clear', (event, payload) => callback(payload)),
   onStatus: (callback) => ipcRenderer.on('status', (event, payload) => callback(payload)),
+  onProjectProgress: (callback) => ipcRenderer.on('project-progress', (event, payload) => callback(payload)),
 });

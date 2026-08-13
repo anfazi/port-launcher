@@ -7,6 +7,7 @@ let activeId = null; // set only while viewing a single project's detail panel
 let projectViewMode = 'overview'; // 'overview' | 'detail'
 let projectSearchTerm = '';
 const collapsedGroups = new Set();
+const startingIds = new Set(); // project ids waiting for their server's port to come up
 let logsCache = {};
 
 // Cap the in-memory log cache per project so a long dev session can't grow it
@@ -116,6 +117,19 @@ function browserButtonHtml(p) {
   );
 }
 
+function statusHtml(p) {
+  if (startingIds.has(p.id)) {
+    return (
+      '<span class="progress-bar"><span class="progress-bar-fill"></span></span>' +
+      '<span class="status-text">Starting&hellip;</span>'
+    );
+  }
+  return (
+    '<span class="status-dot ' + (p.running ? 'running' : '') + '"></span>' +
+    '<span class="status-text">' + (p.running ? 'Running' : 'Stopped') + '</span>'
+  );
+}
+
 function renderProjectCardHtml(p) {
   return (
     '<div class="project-item project-card" data-open-id="' + p.id + '">' +
@@ -136,10 +150,7 @@ function renderProjectCardHtml(p) {
           : '') +
       '</div>' +
       '<div class="row2">' +
-        '<div>' +
-          '<span class="status-dot ' + (p.running ? 'running' : '') + '"></span>' +
-          '<span class="status-text">' + (p.running ? 'Running' : 'Stopped') + '</span>' +
-        '</div>' +
+        '<div>' + statusHtml(p) + '</div>' +
         '<div class="row2-actions">' +
           browserButtonHtml(p) +
           '<button class="card-icon-btn card-edit-btn" data-edit-id="' + p.id + '" title="Edit project">' + ICONS.pencil + '</button>' +

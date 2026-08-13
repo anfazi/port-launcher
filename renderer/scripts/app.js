@@ -75,6 +75,19 @@ window.api.onStatus(({ id, running }) => {
   renderCurrentProjectsView();
 });
 
+// Sent by the main process while a just-started project's port is still
+// being detected/confirmed (see src/lib/portDetector.js). 'up' means either
+// confirmed or given up waiting - refresh so any auto-detected port shows.
+window.api.onProjectProgress(({ id, phase }) => {
+  if (phase === 'starting') {
+    startingIds.add(id);
+    renderCurrentProjectsView();
+  } else {
+    startingIds.delete(id);
+    refreshProjects();
+  }
+});
+
 refreshProjects().then(() => {
   openProjectOverview();
   pollProjectPorts();
