@@ -121,7 +121,7 @@ function renderProjectCardHtml(p) {
           '<span class="status-text">' + (p.running ? 'Running' : 'Stopped') + '</span>' +
         '</div>' +
         '<div class="row2-actions">' +
-          (p.port ? '<button class="card-icon-btn card-browser-btn" data-open-port="' + p.port + '" title="Open :' + p.port + ' in browser">' + ICONS.globe + '</button>' : '') +
+          (p.port && p.running ? '<button class="card-icon-btn card-browser-btn" data-open-port="' + p.port + '" title="Open :' + p.port + ' in browser">' + ICONS.globe + '</button>' : '') +
           '<button class="card-icon-btn card-edit-btn" data-edit-id="' + p.id + '" title="Edit project">' + ICONS.pencil + '</button>' +
           '<button class="card-icon-btn remove-btn" data-id="' + p.id + '" title="Remove project">' + ICONS.trash + '</button>' +
         '</div>' +
