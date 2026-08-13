@@ -46,40 +46,6 @@ function showAlert(message) {
   });
 }
 
-function showPrompt(message, placeholder) {
-  return new Promise((resolve) => {
-    const overlay = document.getElementById('modalOverlay');
-    const msgEl = document.getElementById('modalMsg');
-    const actionsEl = document.getElementById('modalActions');
-    msgEl.innerHTML = '';
-    const msgText = document.createElement('div');
-    msgText.textContent = message;
-    msgText.style.marginBottom = '10px';
-    const input = document.createElement('input');
-    input.placeholder = placeholder || '';
-    input.style.cssText = 'width:100%;background:#0a0c10;border:1px solid var(--border);color:var(--text);border-radius:6px;padding:8px 10px;font-size:12.5px;outline:none;box-sizing:border-box;';
-    msgEl.appendChild(msgText);
-    msgEl.appendChild(input);
-
-    actionsEl.innerHTML =
-      '<button class="btn-cancel" id="modalCancel">Cancel</button>' +
-      '<button class="btn-ok" id="modalOk">Save</button>';
-    overlay.classList.add('show');
-    setTimeout(() => input.focus(), 50);
-
-    function cleanup(value) {
-      overlay.classList.remove('show');
-      resolve(value);
-    }
-    document.getElementById('modalCancel').onclick = () => cleanup(null);
-    document.getElementById('modalOk').onclick = () => cleanup(input.value.trim() || null);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') cleanup(input.value.trim() || null);
-      if (e.key === 'Escape') cleanup(null);
-    });
-  });
-}
-
 // ==== DARK / LIGHT MODE ====
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);

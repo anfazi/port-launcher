@@ -41,10 +41,10 @@
     <div class="add-form">
       <div class="section-title">Add Project</div>
       <label for="inName">Project Name</label>
-      <input id="inName" placeholder="e.g. Scone Backend" />
+      <input id="inName" placeholder="e.g. Oda Backend" />
       <label for="inPath">Folder Path</label>
       <div class="path-row">
-        <input id="inPath" placeholder="D:\Gadag\...\scone-new" />
+        <input id="inPath" placeholder="D:\Workspace\...\oda-new" />
         <button id="btnBrowse" type="button" title="Browse for folder"><span id="btnBrowseIcon"></span></button>
       </div>
       <label for="inCommand">Command</label>
@@ -85,7 +85,7 @@
   </div>
   <div class="toolbar">
     <div class="search-box">
-      <input id="projectSearchInput" placeholder="Search by name, path, command, or group..." />
+      <input id="projectSearchInput" placeholder="Search by name, path, command, or group..." aria-label="Search projects" />
     </div>
     <span class="search-count" id="projectOverviewCount"></span>
   </div>
@@ -108,7 +108,7 @@
   <div class="port-status" id="portStatus"></div>
   <div class="toolbar">
     <div class="search-box">
-      <input id="searchInput" placeholder="Search logs... (Ctrl+F)" />
+      <input id="searchInput" placeholder="Search logs... (Ctrl+F)" aria-label="Search logs" />
     </div>
     <span class="search-count" id="searchCount"></span>
     <button id="btnPrev">Prev</button>
@@ -209,7 +209,7 @@
 
   <div class="toolbar">
     <div class="search-box">
-      <input id="laragonSearchInput" placeholder="Search logs... (Ctrl+F)" />
+      <input id="laragonSearchInput" placeholder="Search logs... (Ctrl+F)" aria-label="Search Laragon logs" />
     </div>
     <span class="search-count" id="laragonSearchCount"></span>
     <button id="btnLaragonPrev">Prev</button>
@@ -232,7 +232,7 @@
   </div>
   <div class="toolbar">
     <div class="search-box">
-      <input id="portMonitorSearch" placeholder="Filter by port, PID, or process name..." />
+      <input id="portMonitorSearch" placeholder="Filter by port, PID, or process name..." aria-label="Filter ports" />
     </div>
     <span class="search-count" id="portMonitorCount"></span>
   </div>

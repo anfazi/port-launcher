@@ -40,7 +40,7 @@ In the sidebar, fill in:
 
 | Field | Notes |
 |---|---|
-| Project Name | Any label, e.g. "Scone Backend" |
+| Project Name | Any label, e.g. "Oda Backend" |
 | Folder Path | Type it or click 📂 to browse. Triggers port/script auto-detection. |
 | Command | e.g. `yarn start:dev`. If auto-detected `package.json` scripts appear, click one to fill this in. |
 | Port *(optional)* | Enables the Check Port / live-status dot features. Auto-detected suggestions appear as chips. |

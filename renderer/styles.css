@@ -60,6 +60,7 @@ html, body {
   font-size: 14px;
   cursor: pointer;
   line-height: 1;
+  color: var(--text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -379,6 +380,11 @@ input:checked + .slider:before { transform: translateX(18px); }
 .path-row {
   display: flex;
   gap: 6px;
+  /* The row's own margin, not the input's/button's, so both children can
+     share the exact same stretched height as a standalone field input
+     (mismatched per-child margins here previously stretched the path
+     input taller than every other field). */
+  margin-bottom: 8px;
 }
 .path-row input { margin-bottom: 0; flex: 1 1 auto; min-width: 0; }
 .path-row button {
@@ -391,7 +397,7 @@ input:checked + .slider:before { transform: translateX(18px); }
   font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
-  margin-bottom: 8px;
+  margin-bottom: 0;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -722,7 +728,7 @@ input:checked + .slider:before { transform: translateX(18px); }
   box-sizing: border-box;
 }
 .modal-box.edit-box input:focus { border-color: var(--accent); }
-.modal-box.edit-box .path-row input { margin-bottom: 0; }
+.modal-box.edit-box .path-row { margin-bottom: 0; }
 .modal-box .modal-msg {
   font-size: 13.5px;
   color: var(--text);

@@ -284,33 +284,21 @@ async function selectProject(id) {
 
   const btnCheckPort = document.getElementById('btnCheckPort');
   updateCheckPortLabel(proj);
-  btnCheckPort.addEventListener('click', async () => {
+  btnCheckPort.addEventListener('click', () => {
     const current = projects.find((p) => p.id === activeId);
-    if (!current.port) {
-      const input = await showPrompt("This project doesn't have a port yet. Enter a port number:", 'e.g. 3000');
-      if (!input) return;
-      const updated = await window.api.updateProject({ id: activeId, port: input });
-      if (updated) {
-        current.port = updated.port;
-        const idx = projects.findIndex((p) => p.id === activeId);
-        if (idx >= 0) projects[idx] = { ...projects[idx], port: updated.port };
-        updateCheckPortLabel(current);
-      }
-      return;
-    }
-    checkPortStatus(current.port);
+    if (current.port) checkPortStatus(current.port);
   });
 
   logsBox.scrollTop = logsBox.scrollHeight;
 }
 
+// Setting a port now happens through the Edit Project form, so this button
+// only makes sense - and only shows - once a project actually has one.
 function updateCheckPortLabel(proj) {
   const btnCheckPort = document.getElementById('btnCheckPort');
   if (!btnCheckPort) return;
-  btnCheckPort.textContent = proj.port ? ('Check Port :' + proj.port) : 'Set Port';
-  btnCheckPort.disabled = false;
-  btnCheckPort.style.opacity = '1';
-  btnCheckPort.style.cursor = 'pointer';
+  btnCheckPort.style.display = proj.port ? '' : 'none';
+  if (proj.port) btnCheckPort.textContent = 'Check Port :' + proj.port;
 }
 
 async function checkPortStatus(port) {
