@@ -22,7 +22,7 @@ A lightweight Windows desktop app for starting, stopping, and monitoring local d
 
 1. Copy or clone this folder anywhere.
 2. Double-click `launcher.bat`.
-   - First run: installs Electron automatically (needs internet, ~100–200 MB).
+   - First run: creates a "Port Launcher" shortcut on your Desktop, then installs Electron automatically (needs internet, ~100–200 MB).
    - Every run after that: starts immediately.
 
 Or, manually:
@@ -150,13 +150,12 @@ No bundler or build step: the renderer is loaded directly via `<script src="..."
 
 ## Pinning to the taskbar
 
-Windows won't let you pin a `.bat` file directly (only real `.exe` targets can be pinned):
+`launcher.bat` already creates a "Port Launcher" shortcut on your Desktop the first time you run it (Windows won't let you pin a `.bat` file directly, so the shortcut points at `wscript.exe` running `scripts\start-hidden.vbs` instead — a real executable, and thus pinnable).
 
-1. Double-click `make-shortcut.vbs` once — it creates a "Port Launcher" shortcut on your Desktop (pointing at `wscript.exe` running `start-hidden.vbs`, which is a real executable and thus pinnable).
-2. Right-click that shortcut and choose **Pin to taskbar** (or drag it there).
-3. From then on, the taskbar icon runs `launcher.bat` silently in the background and opens the app window directly.
+1. Right-click that Desktop shortcut and choose **Pin to taskbar** (or drag it there).
+2. From then on, the taskbar icon runs `launcher.bat` silently in the background and opens the app window directly.
 
-If you move this project folder, re-run `make-shortcut.vbs` once to regenerate the shortcut with the new path.
+If you move this project folder, delete the old Desktop shortcut and run `launcher.bat` once (or `scripts\make-shortcut.vbs` directly) to regenerate it with the new path.
 
 ## Contributing
 
