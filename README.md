@@ -152,6 +152,16 @@ No bundler or build step: the renderer is loaded directly via `<script src="..."
 - Port lookups (`Check Port`, Port Monitor) parse `netstat` output in JavaScript rather than piping untrusted input through `findstr`.
 - "Open in browser" only ever sends a bare port number over IPC; the `http://localhost:<port>` URL passed to `shell.openExternal` is built and validated in the main process, never a renderer-supplied string.
 
+## Troubleshooting
+
+**A project fails to start immediately with `[FAILED TO START] spawn C:\WINDOWS\system32\cmd.exe ENOENT`** (or a similar "Windows shell not found" message):
+
+Project commands run through Windows' shell (`cmd.exe`), located via the `ComSpec` environment variable. On some machines `ComSpec` is stale or wrong - moved/reinstalled Windows, a corrupted profile, or the app launched under a restricted service account - even though `cmd.exe` itself is fine. The app already falls back to `%SystemRoot%\System32\cmd.exe` / `%windir%\System32\cmd.exe` if `ComSpec` doesn't check out, so this only surfaces when none of those resolve either. To fix it:
+
+1. Open a terminal and run `echo %ComSpec%` and `echo %SystemRoot%`. Confirm the paths they print actually exist (e.g. in File Explorer).
+2. If `SystemRoot` isn't `C:\Windows` (Windows installed on another drive, or a portable install), that's why - update `ComSpec` to match: System Properties → Advanced → Environment Variables → System variables → `ComSpec` → `%SystemRoot%\System32\cmd.exe`. Reboot afterward (environment variables are cached per session).
+3. If the paths look right but `cmd.exe` is missing there, check whether antivirus quarantined it, then run `sfc /scannow` to repair system files.
+
 ## Pinning to the taskbar
 
 `launcher.bat` already creates a "Port Launcher" shortcut on your Desktop the first time you run it (Windows won't let you pin a `.bat` file directly, so the shortcut points at `wscript.exe` running `scripts\start-hidden.vbs` instead — a real executable, and thus pinnable).
