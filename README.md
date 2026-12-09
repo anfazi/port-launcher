@@ -20,7 +20,13 @@ A lightweight cross-platform (Windows, macOS, Linux) desktop app for starting, s
 - **Windows** — port/process inspection uses `netstat`, `tasklist`, `taskkill` and PowerShell.
 - **macOS / Linux** — uses `lsof` and `ps` (preinstalled on macOS) and process-group signals to stop a project's whole process tree.
 - The **Laragon** tab is Windows-only and is hidden on other platforms.
-- [Node.js](https://nodejs.org) (only needed once, to install Electron on first run)
+- [Node.js](https://nodejs.org) (only needed once, to install Electron on first run). The repo ships an `.nvmrc`; with [nvm](https://github.com/nvm-sh/nvm) (macOS/Linux), run `nvm install && nvm use` in this folder. (`nvm-windows` does not read `.nvmrc`; install the version manually.)
+
+### Tested with
+
+| | Version |
+|---|---|
+| Last tested on macOS (Apple Silicon, macOS 15.6) | Node.js **v24.24.0**, Electron **33.4.11** |
 
 ## Getting started
 
@@ -155,6 +161,19 @@ No bundler or build step: the renderer is loaded directly via `<script src="..."
 - "Open in browser" only ever sends a bare port number over IPC; the `http://localhost:<port>` URL passed to `shell.openExternal` is built and validated in the main process, never a renderer-supplied string.
 
 ## Troubleshooting
+
+**`npm start` fails with `Electron failed to install correctly, please delete node_modules/electron and try installing again`:**
+
+Check `node -v`. On macOS (arm64), Node.js v24.16.0 was seen to exit the Electron install step without error while leaving `node_modules/electron/dist` half-extracted and `path.txt` missing. Switch to a known-good version and reinstall Electron:
+
+```bash
+nvm install && nvm use      # picks the version in .nvmrc
+rm -rf node_modules/electron
+npm install
+cat node_modules/electron/path.txt    # should print Electron.app/Contents/MacOS/Electron
+```
+
+If macOS shows "Malware Blocked and Moved to Trash" for `Electron.app`, do not restore it from the Trash or disable Gatekeeper. It was observed once, with Electron 31.7.7 on macOS 15.6, and did not occur with Electron 33.4.11.
 
 **A project fails to start immediately with `[FAILED TO START] spawn C:\WINDOWS\system32\cmd.exe ENOENT`** (or a similar "Windows shell not found" message):
 
