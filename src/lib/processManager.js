@@ -1,11 +1,10 @@
 // Owns the lifecycle of user-defined project child processes.
 
-const fs = require('node:fs');
-const path = require('node:path');
-const { spawn, exec } = require('node:child_process');
+const { spawn } = require('node:child_process');
 const logStore = require('./logStore');
 const windowContext = require('./windowContext');
 const portDetector = require('./portDetector');
+const platform = require('./platform');
 
 const children = {}; // id -> child process
 
@@ -17,25 +16,6 @@ function isRunning(id) {
   return !!children[id];
 }
 
-// `shell: true` normally lets Node ask Windows for its ComSpec, but that env
-// var can be stale/wrong (moved Windows install, corrupted profile, a
-// restricted service account) even when the machine has a perfectly good
-// cmd.exe. SystemRoot/windir are set by the OS kernel itself for every
-// process and are far less likely to be wrong, so try those before falling
-// back to a bare 'cmd.exe' and letting Windows' own executable search do it.
-function resolveWindowsShell() {
-  const candidates = [
-    process.env.ComSpec,
-    process.env.SystemRoot && path.join(process.env.SystemRoot, 'System32', 'cmd.exe'),
-    process.env.windir && path.join(process.env.windir, 'System32', 'cmd.exe'),
-  ].filter(Boolean);
-
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) return candidate;
-  }
-  return 'cmd.exe';
-}
-
 function start(project) {
   if (children[project.id]) {
     logStore.push(project.id, 'Already running.');
@@ -45,11 +25,7 @@ function start(project) {
   logStore.push(project.id, `Running: ${project.command} ${project.args.join(' ')}`);
   logStore.push(project.id, `Folder: ${project.path}`);
 
-  const child = spawn(project.command, project.args, {
-    cwd: project.path,
-    shell: resolveWindowsShell(),
-    windowsHide: true,
-  });
+  const child = spawn(project.command, project.args, platform.spawnOptions(project.path));
 
   children[project.id] = child;
   sendStatus(project.id, true);
@@ -71,10 +47,7 @@ function start(project) {
 
   child.on('error', (err) => {
     portDetector.stopWatch(project.id);
-    const message = err.code === 'ENOENT' && /cmd\.exe/i.test(err.path || '')
-      ? `[FAILED TO START] Windows shell not found at "${err.path}". Your ComSpec/SystemRoot environment variables may be broken - see README Troubleshooting.`
-      : '[FAILED TO START] ' + err.message;
-    logStore.push(project.id, message);
+    logStore.push(project.id, platform.describeSpawnError(err));
     delete children[project.id];
     sendStatus(project.id, false);
   });
@@ -86,11 +59,8 @@ function stop(id) {
 
   portDetector.stopWatch(id);
   logStore.push(id, 'Stopping process...');
-  // taskkill's own PID argument, sourced from our own spawned child - never
-  // user-controlled input - so building the command string here is safe.
-  exec(`taskkill /PID ${child.pid} /T /F`, (err) => {
-    if (err) logStore.push(id, '[WARNING] ' + err.message);
-  });
+  // Kills the whole tree (taskkill /T on Windows, process-group signal elsewhere).
+  platform.killTree(child.pid, (message) => logStore.push(id, '[WARNING] ' + message));
 
   delete children[id];
 }

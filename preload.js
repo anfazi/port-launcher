@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
+  platform: process.platform,
   listProjects: () => ipcRenderer.invoke('projects:list'),
   addProject: (data) => ipcRenderer.invoke('projects:add', data),
   removeProject: (id) => ipcRenderer.invoke('projects:remove', id),

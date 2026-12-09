@@ -1,6 +1,6 @@
 # Port Launcher
 
-A lightweight Windows desktop app for starting, stopping, and monitoring local dev-server commands — with an integrated port inspector and a Laragon control panel. Built with Electron and no bundler: plain HTML/CSS/JS in the renderer, plain CommonJS modules in the main process.
+A lightweight cross-platform (Windows, macOS, Linux) desktop app for starting, stopping, and monitoring local dev-server commands — with an integrated port inspector and a Laragon control panel. Built with Electron and no bundler: plain HTML/CSS/JS in the renderer, plain CommonJS modules in the main process.
 
 ## Features
 
@@ -17,7 +17,9 @@ A lightweight Windows desktop app for starting, stopping, and monitoring local d
 
 ## Requirements
 
-- Windows (the port/process inspection features shell out to `netstat`, `tasklist`, and `taskkill`)
+- **Windows** — port/process inspection uses `netstat`, `tasklist`, `taskkill` and PowerShell.
+- **macOS / Linux** — uses `lsof` and `ps` (preinstalled on macOS) and process-group signals to stop a project's whole process tree.
+- The **Laragon** tab is Windows-only and is hidden on other platforms.
 - [Node.js](https://nodejs.org) (only needed once, to install Electron on first run)
 
 ## Getting started
@@ -27,7 +29,7 @@ A lightweight Windows desktop app for starting, stopping, and monitoring local d
    - First run: creates a "Port Launcher" shortcut on your Desktop, then installs Electron automatically (needs internet, ~100–200 MB).
    - Every run after that: starts immediately.
 
-Or, manually:
+On macOS/Linux (or manually on any OS):
 
 ```bash
 npm install
@@ -65,7 +67,7 @@ From a card you can:
 - Search with the box or `Ctrl+F`; matches highlight yellow (current match orange). `Enter` / **Next** / **Prev** step through them.
 - **Copy All** copies the full log to the clipboard; **Clear** empties the current view.
 - **Auto-clear on reload** (on by default) wipes the log automatically when a hot-reload/restart is detected (tsc/nodemon/webpack/Vite/HMR), so long dev sessions don't pile up and lag the UI.
-- **Open CMD in Folder** opens a terminal at the project's path.
+- **Open Terminal in Folder** opens a terminal at the project's path.
 - **Check Port** shows what's bound to the project's port, with a **Kill** button per PID.
 
 ### Port Monitor

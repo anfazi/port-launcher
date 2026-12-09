@@ -10,3 +10,8 @@ function setActiveNav(view) {
 document.getElementById('navProject').addEventListener('click', () => openProjectOverview());
 document.getElementById('navPortMonitor').addEventListener('click', () => openPortMonitorPanel());
 document.getElementById('navLaragon').addEventListener('click', () => openLaragonPanel());
+
+// Laragon is Windows-only; hide its tab everywhere else.
+if (window.api.platform !== 'win32') {
+  document.getElementById('navLaragon').style.display = 'none';
+}
